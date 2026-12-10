@@ -1,0 +1,2 @@
+# SpinParty
+Kari's game
