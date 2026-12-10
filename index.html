@@ -409,8 +409,18 @@ function jsonp(url,timeout=6000){
     s.src=url+(url.includes('?')?'&':'?')+'callback='+cb; document.head.appendChild(s);
   });
 }
+async function getJSON(url,timeout=7000){
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),timeout);
+    const r=await fetch(url,{signal:ctl.signal}); clearTimeout(t);
+    if(r.ok) return await r.json();
+  }catch(e){}
+  return await jsonp(url,timeout);
+}
+// The Claude song checker only works inside Claude; elsewhere (GitHub Pages, etc.) skip it.
+const IN_CLAUDE=location.hostname===''||/(^|\.)claude\.ai$|claudeusercontent\.com$|claude\.site$/.test(location.hostname);
 async function fetchCatalog(artist){
-  const d=await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=song&attribute=artistTerm&limit=200&country=US`,8000);
+  const d=await getJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=song&attribute=artistTerm&limit=200&country=US`,8000);
   const seen=new Set(), list=[];
   for(const r of (d.results||[])){
     if(!r.trackName||!artistOk(r.artistName,artist)) continue;
@@ -429,12 +439,18 @@ function matchIn(list,q,forced){
   return {idx,best,bestS};
 }
 const Data={
-  mode:'detecting', cache:{}, claudeDown:false,
-  async detect(){
-    try{await jsonp('https://itunes.apple.com/search?term=abba&media=music&entity=song&limit=1',3500);this.mode='itunes';}
-    catch(e){this.mode='claude';}
-    updateStatus(); return this.mode;
+  mode:'detecting', cache:{}, claudeDown:!IN_CLAUDE, lastCheck:0, checking:null,
+  detect(){
+    if(this.checking) return this.checking;
+    this.lastCheck=Date.now();
+    this.checking=getJSON('https://itunes.apple.com/search?term=abba&media=music&entity=song&limit=1',8000)
+      .then(d=>{ if(!d||!Array.isArray(d.results)) throw new Error('bad'); this.mode='itunes'; })
+      .catch(()=>{ if(this.mode!=='itunes') this.mode=this.claudeDown?'offline':'claude'; })
+      .finally(()=>{ this.checking=null; updateStatus(); });
+    return this.checking;
   },
+  // Retry the live catalog now and then, in case the first check ran on a slow connection.
+  maybeRecheck(){ if(this.mode!=='itunes'&&Date.now()-this.lastCheck>45000) this.detect(); },
   prepare(artist){
     if(this.mode!=='itunes') return Promise.resolve(null);
     if(!this.cache[artist]) this.cache[artist]=fetchCatalog(artist).catch(e=>{delete this.cache[artist];throw e;});
@@ -454,7 +470,7 @@ const Data={
 };
 function updateStatus(){
   const el=$('#srcStatus'); if(!el) return;
-  el.textContent={itunes:'Songs ranked by the live iTunes catalog',claude:"Songs checked online by Claude, with Kari's built-in crates as backup",offline:"Songs checked against Kari's built-in crates",detecting:'Checking the record store…'}[Data.mode];
+  el.textContent={itunes:'Songs ranked by the live iTunes catalog',claude:"Songs checked online by Claude, with Kari's built-in crates as backup",offline:IN_CLAUDE?"Songs checked against Kari's built-in crates":"The live iTunes catalog isn't reachable right now, so songs are checked against Kari's built-in crates. Kari will keep trying.",detecting:'Checking the record store…'}[Data.mode];
 }
 async function judgeItunes(artist,answer,used,forced){
   const list=await Data.prepare(artist);
@@ -469,7 +485,7 @@ async function judgeItunes(artist,answer,used,forced){
   }
   // Not in the top 200: check whether it's a real song beyond the window (that makes it very obscure).
   try{
-    const d=await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(artist+' '+(forced||answer))}&media=music&entity=song&limit=25&country=US`,6000);
+    const d=await getJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(artist+' '+(forced||answer))}&media=music&entity=song&limit=25&country=US`,6000);
     for(const r of (d.results||[])){
       if(!artistOk(r.artistName,artist)) continue;
       const n=norm(r.trackName);
@@ -624,21 +640,47 @@ const Music={
   },
   land(){ if(this.ok()) this.chime.triggerAttackRelease(['G5','C6'],'16n',Tone.now()+0.02); }
 };
-let previewAudio=null,previewTimer=null;
+/* iOS: web audio is muted by the silent switch and media must start from a tap.
+   Playing a looping silent track (and audioSession 'playback' where supported) keeps sound on;
+   one preview player is unlocked during the tap and reused for every song preview. */
+const IOSAudio={
+  keep:null, prev:null, url:null,
+  silent(){
+    if(this.url) return this.url;
+    const rate=8000,n=rate/2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+    const w=(o,str)=>[...str].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    return this.url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+  },
+  unlock(){
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    try{
+      if(!this.keep){ this.keep=new Audio(this.silent()); this.keep.loop=true; this.keep.setAttribute('playsinline',''); }
+      this.keep.play().catch(()=>{});
+      if(!this.prev){ this.prev=new Audio(this.silent()); this.prev.setAttribute('playsinline','');
+        this.prev.play().then(()=>this.prev.pause()).catch(()=>{}); }
+    }catch(e){}
+    if(window.Tone&&Tone.context.state!=='running') Tone.context.resume().catch(()=>{});
+  }
+};
+// Wake audio back up after iOS pauses it (app switch, phone call, screen lock).
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{ if(Music.built&&(Music.on||Music.sfx)) IOSAudio.unlock(); },{passive:true}));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Music.built&&window.Tone&&Tone.context.state!=='running') Tone.context.resume().catch(()=>{}); });
+let prevToken=0,previewTimer=null;
 function playPreview(url){
   stopPreview(); if(!url||!Music.sfx) return;
+  if(!IOSAudio.prev){IOSAudio.prev=new Audio();IOSAudio.prev.setAttribute('playsinline','');}
+  const a=IOSAudio.prev, tok=++prevToken;
   try{
-    const a=new Audio(url); a.volume=0.0; previewAudio=a;
-    a.play().then(()=>{
-      Music.duck(true); let v=0; const fi=setInterval(()=>{v+=0.07;a.volume=Math.min(0.7,v);if(v>=0.7)clearInterval(fi);},80);
-      previewTimer=setTimeout(stopPreview,12000);
-    }).catch(()=>{});
+    a.src=url; a.volume=0.7;
+    a.play().then(()=>{ if(tok!==prevToken){a.pause();return;} Music.duck(true); previewTimer=setTimeout(stopPreview,12000); })
+      .catch(e=>console.warn('Preview could not play',e));
   }catch(e){}
 }
 function stopPreview(){
-  clearTimeout(previewTimer);
-  if(previewAudio){const a=previewAudio;previewAudio=null;
-    const fo=setInterval(()=>{a.volume=Math.max(0,a.volume-0.08);if(a.volume<=0){clearInterval(fo);a.pause();}},60);}
+  clearTimeout(previewTimer); prevToken++;
+  const a=IOSAudio.prev; if(a&&!a.paused&&a.src.startsWith('http')) a.pause();
   Music.duck(false);
 }
 
@@ -811,7 +853,7 @@ async function startTurn(){
   G.cur=(G.cur+1)%G.players.length; renderPlayers();
   const p=G.players[G.cur];
   if(G.queue.length===0) G.queue=shuffle(eraPool(G.eras));
-  G.artist=G.queue.pop(); G.phase='spin';
+  G.artist=G.queue.pop(); G.phase='spin'; Data.maybeRecheck();
   Data.prepare(G.artist).catch(()=>{});
   $('#room').classList.add('spinning'); Music.spin();
   say(G.players.length>1?`Spinning for ${p.name}!`:pick(["Let's spin one!","Ooh, what's next on the decks?","Here we go!"]));
@@ -932,7 +974,7 @@ function showGameOver(){
     <div class="setup-foot"><button class="btn primary" id="againBtn">Play again</button><button class="btn ghost" id="setupBtn">Change settings</button></div>`;
   $('#overModal').hidden=false;
   say("What a party! Thanks for spinning with me!"); react('cheer',['🎉','♪'],2500); Music.cheer('album');
-  $('#againBtn').onclick=()=>{$('#overModal').hidden=true;newGame();startTurn();};
+  $('#againBtn').onclick=()=>{IOSAudio.unlock();$('#overModal').hidden=true;newGame();startTurn();};
   $('#setupBtn').onclick=()=>{$('#overModal').hidden=true;G=null;renderPlayers();updateClock();idlePanel();$('#setupModal').hidden=false;};
 }
 const crateRow=r=>`<li><span class="sleeve" style="--c:${tierColor(r.tier)}"></span><span><span class="t">${esc(r.t)}</span> <span class="a">by ${esc(r.a)}${r.p?`, found by ${esc(r.p)}`:''}</span></span><span class="pill" style="--c:${tierColor(r.tier)}">${esc(TIERS.find(x=>x.key===r.tier).name)}</span></li>`;
@@ -984,12 +1026,13 @@ bindSeg('#lenSeg','len'); bindSeg('#turnSeg','turn');
 })();
 $('#addPlayer').onclick=()=>{if(setup.players.length<4){setup.players.push(`Player ${setup.players.length+1}`);renderPlist();}};
 $('#startBtn').onclick=async()=>{
+  IOSAudio.unlock();
   $('#setupModal').hidden=true;
   const ok=await Music.start(); if(!ok) toast("Music couldn't start in this browser, but the game still works.");
   newGame(); startTurn();
 };
-$('#musicBtn').onclick=async()=>{Music.on=!Music.on;$('#musicBtn').classList.toggle('off',!Music.on);if(Music.on) await Music.start(); Music.apply();};
-$('#sfxBtn').onclick=()=>{Music.sfx=!Music.sfx;$('#sfxBtn').classList.toggle('off',!Music.sfx);if(!Music.sfx) stopPreview();};
+$('#musicBtn').onclick=async()=>{IOSAudio.unlock();Music.on=!Music.on;$('#musicBtn').classList.toggle('off',!Music.on);if(Music.on) await Music.start(); Music.apply();};
+$('#sfxBtn').onclick=()=>{IOSAudio.unlock();Music.sfx=!Music.sfx;$('#sfxBtn').classList.toggle('off',!Music.sfx);if(!Music.sfx) stopPreview();};
 $('#endBtn').onclick=()=>{if(G&&G.phase!=='over') showGameOver(); else $('#setupModal').hidden=false;};
 $('#shelf').onclick=showCrates;
 
