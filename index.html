@@ -15,7 +15,7 @@
   --wall:#f7c8a8; --wall2:#f2b994; --wain:#c98257; --wain2:#a9673f; --floor:#b8773f; --floor2:#a8692f; --seam:#7d4a26; --base:#6b3c1e;
   --sky:#7ec8ff; --frame:#fff3e0; --sun:#ffd166; --stars:0; --cloud:1; --rug:#63c5a7; --rug2:#3f9f84; --rug3:#d9fff0;
   --shelf:#8a5232; --bubble:#fffaf7; --bubble-ink:#2b1d2e; --night:0;
-  --hit:#ff9fb6; --album:#6cc3f5; --bside:#b48cff; --deep:#ffc23d;
+  --hit:#ff9fb6; --album:#6cc3f5; --bside:#b48cff; --deep:#ffc23d; --fan:#a8e6cf; --pick:#ff8ad8;
   --font:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",system-ui,sans-serif;
   --pixel:"Press Start 2P","Courier New",monospace;
   --step:polygon(30% 0,70% 0,70% 15%,85% 15%,85% 30%,100% 30%,100% 70%,85% 70%,85% 85%,70% 85%,70% 100%,30% 100%,30% 85%,15% 85%,15% 70%,0 70%,0 30%,15% 30%,15% 15%,30% 15%);
@@ -105,7 +105,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* kari, decks, crowd */
 .kari svg,.critter svg,.tt svg{width:100%;display:block;overflow:visible;shape-rendering:crispEdges}
-.kari{position:absolute;left:50%;transform:translateX(-50%);height:62%;aspect-ratio:34/33;bottom:12%;z-index:3}
+.kari{position:absolute;left:50%;transform:translateX(-50%);height:65%;aspect-ratio:34/36;bottom:12%;z-index:3}
 .kari svg{height:100%}
 .kari .kh{animation:nod .732s steps(1,end) infinite}
 @keyframes nod{50%{transform:translateY(1px)}}
@@ -192,7 +192,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .result{text-align:center}
 .res-top{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 .badge{font-family:var(--pixel);font-size:clamp(10px,1.9vw,15px);line-height:1.3;padding:8px 12px;background:var(--tc);color:#2b1d2e;border:3px solid var(--outline);box-shadow:3px 3px 0 var(--outline)}
-.result.deep .badge{animation:shine .5s steps(1) infinite}
+.result.deep .badge,.result.pick .badge{animation:shine .5s steps(1) infinite}
 @keyframes shine{50%{transform:translateY(-3px)}}
 .result.miss .badge{background:var(--soft);color:var(--ink)}
 .pts{font-family:var(--pixel);font-size:clamp(15px,3.2vw,24px);color:var(--accent)}
@@ -208,6 +208,23 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .reveal{margin:8px auto 0;max-width:520px;background:var(--soft);border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px}
 .src{font-size:11px;color:var(--muted);margin-top:6px}
 #nextBtn{margin-top:10px}
+.chips{display:flex;gap:6px}
+.ladder{max-width:520px;margin:10px auto 0;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lhead{grid-column:1/-1;font-size:11px;font-weight:900;color:var(--muted)}
+.lrow{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:4px;padding:5px 7px;min-width:0}
+.lrow.pk{grid-column:1/-1}
+.lrow .pill{margin:0;font-size:10px}
+.lrow .lt{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playbtn{border:2px solid var(--edge);background:var(--card);color:var(--ink);border-radius:4px;width:28px;height:26px;padding:0;font-size:11px;flex:0 0 auto}
+.sdlist{list-style:none;padding:0;margin:8px auto 0;max-width:520px;text-align:left}
+.sdlist li{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:2px solid var(--soft);font-size:14px}
+.sdlist .who{color:var(--pc);flex:0 0 auto}
+.sdlist .ans{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdlist .pill{margin:0}
+.sdlist .pp{font-family:var(--pixel);font-size:10px;min-width:48px;text-align:right}
+.emrow{font-size:28px;letter-spacing:4px;text-align:center;margin:4px 0 8px}
+.sharebox{background:var(--bg);border:2px dashed var(--edge);border-radius:4px;padding:10px;font-family:inherit;font-size:13px;white-space:pre-wrap;margin:10px 0 0;user-select:all;-webkit-user-select:all}
+.crate .dec{font-family:var(--pixel);font-size:9px;color:var(--muted);flex:0 0 44px}
 
 /* modals */
 .modal{position:fixed;inset:0;background:rgba(30,15,35,.5);display:grid;place-items:center;z-index:50;padding:12px}
@@ -250,7 +267,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .panel{padding:10px 12px}
   .answer-row input{flex-basis:100%}
   .answer-row .btn.primary{flex:1 1 auto}
-  .hint:not(.warn){display:none}
+  .panel .hint:not(.warn){display:none}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -269,7 +286,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     </div>
     <div class="statusrow">
       <div class="players" id="players"></div>
-      <span class="chip" id="clockChip"><span class="lbl">Time</span> <span id="clock">–</span></span>
+      <span class="chips"><span class="chip" id="streakChip" hidden title="Daily streak">🔥 <b id="streakN">0</b></span>
+      <span class="chip" id="clockChip"><span class="lbl" id="clockLbl">Time</span> <span id="clock">–</span></span></span>
     </div>
   </header>
 
@@ -303,17 +321,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     <h2>Welcome to the party</h2>
     <p class="lead">Kari spins an artist. You name one of their songs. The more obscure the song, the deeper the cut, the bigger the points, and the louder her friends cheer.</p>
     <div class="field"><span class="fl">How do you want to play?</span>
-      <div class="seg" id="modeSeg"><button data-v="timed" aria-pressed="true">Timed game</button><button data-v="vibe" aria-pressed="false">Vibe (no end)</button></div></div>
-    <div class="field"><span class="fl">Music era</span>
+      <div class="seg" id="modeSeg"><button data-v="daily" aria-pressed="true">Daily Spin</button><button data-v="timed" aria-pressed="false">Timed game</button><button data-v="vibe" aria-pressed="false">Vibe (no end)</button></div>
+      <p class="hint" id="dailyInfo" style="margin:7px 0 0"></p></div>
+    <div class="field" id="eraField"><span class="fl">Music era</span>
       <div class="seg" id="eraSeg"><button data-v="any" aria-pressed="true">Any era</button><button data-v="1960s" aria-pressed="false">60s</button><button data-v="1970s" aria-pressed="false">70s</button><button data-v="1980s" aria-pressed="false">80s</button><button data-v="1990s" aria-pressed="false">90s</button><button data-v="2000s" aria-pressed="false">2000s</button><button data-v="2010s" aria-pressed="false">2010s</button><button data-v="2020s" aria-pressed="false">2020s</button></div>
       <p class="hint" id="eraHint" style="margin:7px 0 0">Kari picks from 350 artists across every decade. Choose one or more decades to narrow it down.</p></div>
     <div class="field" id="lenField"><span class="fl">Game length</span>
       <div class="seg" id="lenSeg"><button data-v="3" aria-pressed="false">3 min</button><button data-v="5" aria-pressed="true">5 min</button><button data-v="10" aria-pressed="false">10 min</button></div></div>
-    <div class="field"><span class="fl">Time to answer each spin</span>
+    <div class="field" id="turnField"><span class="fl">Time to answer each spin</span>
       <div class="seg" id="turnSeg"><button data-v="20" aria-pressed="false">20 sec</button><button data-v="30" aria-pressed="true">30 sec</button><button data-v="0" aria-pressed="false">No limit</button></div></div>
-    <div class="field"><span class="fl">Players (pass the device each turn)</span>
+    <div class="field" id="playersField"><span class="fl">Players (pass the device each turn)</span>
       <div class="plist" id="plist"></div>
       <button class="linkbtn" id="addPlayer">+ Add a player</button></div>
+    <div class="field" id="ruleField" hidden><span class="fl">Party rule</span>
+      <div class="seg" id="ruleSeg"><button data-v="turns" aria-pressed="true">Take turns</button><button data-v="showdown" aria-pressed="false">Showdown</button></div>
+      <p class="hint" id="ruleHint" style="margin:7px 0 0"></p></div>
     <div class="setup-foot">
       <button class="btn primary" id="startBtn">Start the party</button>
       <span class="status" id="srcStatus">Checking the record store…</span>
@@ -388,14 +410,18 @@ const eraPool=eras=>{
   return p.length?p:base;
 };
 const TIERS=[
- {key:'hit',  name:'Radio hit',  min:0,  pts:100, bonus:0,   react:'clap',  emotes:['👏','♪'],
+ {key:'hit',  name:'Radio hit', short:'Hit', min:0,  pts:100, bonus:0,   react:'clap',  emotes:['👏','♪'],
   lines:["A classic! Everybody knows that one.","Ooh, a radio staple!","Total crowd-pleaser!"]},
- {key:'album',name:'Album track',min:25, pts:250, bonus:0,   react:'cheer', emotes:['♪','😄','👏'],
+ {key:'album',name:'Album track', short:'Album', min:25, pts:250, bonus:0,   react:'cheer', emotes:['♪','😄','👏'],
   lines:["Nice, someone listens to the whole album!","Solid pick! The crowd approves.","Ooh, a real album track!"]},
- {key:'bside',name:'B-side',     min:60, pts:500, bonus:0,   react:'cheer', emotes:['🔥','😮','♫'],
+ {key:'bside',name:'B-side', short:'B-side', min:60, pts:500, bonus:0,   react:'cheer', emotes:['🔥','😮','♫'],
   lines:["Whoa, B-side energy!","You've been digging in the crates!","The crowd is losing it!"]},
- {key:'deep', name:'Deep Cut!',  min:90, pts:1000,bonus:500, react:'party', emotes:['🤯','✨','🎉','💿'],
-  lines:["DEEP CUT!! Moo-nbelievable!","That's a DEEP CUT! I'm shook!","Legendary crate digger!"]}
+ {key:'deep', name:'Deep Cut!', short:'Deep cut', min:90, pts:1000,bonus:500, react:'party', emotes:['🤯','✨','🎉','💿'],
+  lines:["DEEP CUT!! Moo-nbelievable!","That's a DEEP CUT! I'm shook!","Legendary crate digger!"]},
+ {key:'fan',  name:'Fan Favourite', short:'Fan fave', pts:150, bonus:0, react:'clap', emotes:['🙃','🤓','👏'],
+  lines:["Ha! Every superfan says that one!","The classic 'secret' favourite. Everyone thinks of it!","So clever that everyone thought of it!"]},
+ {key:'pick', name:"Kari's Pick!", short:"Kari's Pick", pts:1500, bonus:500, react:'party', emotes:['👑','🐄','🎉','✨'],
+  lines:["KARI'S PICK!! You read my mind!","That's my favourite! It's Kari's Pick!","Moo-sic to my ears! Kari's Pick!"]}
 ];
 const MISS_LINES=["Hmm, that one's not in my crates…","Moo? Never heard of that one!","The needle skipped on that one."];
 const PCOLORS=['#ff5c8a','#3aa8e6','#f2a516','#8a5cf5'];
@@ -587,6 +613,9 @@ const Data={
     throw new Error(errs.join('; '));
   },
   async judge(artist,answer,used,forced){
+    return await attachExtras(artist,await this.judgeCore(artist,answer,used,forced));
+  },
+  async judgeCore(artist,answer,used,forced){
     let why=null;
     if(this.isLive()){try{return await judgeLive(artist,answer,used,forced);}catch(e){console.warn('Live lookup failed',e);why=e.message||'unknown problem';}}
     if(!this.claudeDown&&this.mode!=='offline'){
@@ -886,8 +915,8 @@ function critterSVG(k){
   return `<svg viewBox="-1 -1 22 24" aria-hidden="true"><rect x="4" y="22" width="12" height="1" fill="#000" opacity=".18"/>
 ${sprite(body)}${sprite(al,'arm arm-l')}${sprite(ar,'arm arm-r')}${sprite(head,'head')}</svg>`;
 }
-function kariSVG(){
-  const Wt='#fffaf5', Sp='#7a4a32', Pk='#ff6f9c', M='#ffc2cf', N='#d97b93', H='#f4e2b8', E=OUT, W='#ffffff';
+function kariSVG(look={}){
+  const Wt='#fffaf5', Sp='#7a4a32', Pk=look.gold?'#f5b82e':'#ff6f9c', M='#ffc2cf', N='#d97b93', H='#f4e2b8', E=OUT, W='#ffffff';
   const body=px(), head=px(), al=px(), ar=px();
   body.rect(9,20,22,30,Wt); [[9,30],[22,30],[9,29],[22,29]].forEach(([x,y])=>body.del(x,y));
   body.rect(11,23,13,24,Sp); body.rect(19,27,20,28,Sp);
@@ -905,7 +934,8 @@ function kariSVG(){
   // headphones
   head.rect(9,2,22,3,Pk); head.rect(7,4,8,5,Pk); head.rect(23,4,24,5,Pk);
   head.rect(6,6,6,8,Pk); head.rect(25,6,25,8,Pk);
-  head.rect(4,9,7,14,Pk); head.rect(24,9,27,14,Pk); head.rect(5,10,5,13,'#ff9fbf'); head.rect(26,10,26,13,'#ff9fbf');
+  head.rect(4,9,7,14,Pk); head.rect(24,9,27,14,Pk); head.rect(5,10,5,13,look.gold?'#ffe08a':'#ff9fbf'); head.rect(26,10,26,13,look.gold?'#ffe08a':'#ff9fbf');
+  if(look.crown){ head.rect(12,0,19,1,'#ffc23d'); [12,15,16,19].forEach(x=>head.set(x,-1,'#ffc23d')); head.set(12,-2,'#ffc23d'); head.set(19,-2,'#ffc23d'); head.set(15,-2,'#ffc23d'); head.set(16,-2,'#ffc23d'); head.set(14,0,'#e85d75'); head.set(17,0,'#4fb3e8'); }
   // spot
   head.rect(18,7,22,10,Sp); head.set(18,7,Wt); head.set(22,10,Wt);
   // eyes, blush, muzzle
@@ -915,7 +945,7 @@ function kariSVG(){
   head.rect(11,15,20,18,M); [[11,15],[20,15],[11,18],[20,18]].forEach(([x,y])=>head.set(x,y,Wt));
   head.set(13,16,N); head.set(18,16,N);
   head.set(14,17,E); head.rect(15,18,16,18,E); head.set(17,17,E);
-  return `<svg viewBox="-1 0 34 33" role="img" aria-label="Kari the cow, wearing pink headphones"><rect x="7" y="31" width="18" height="1" fill="#000" opacity=".18"/>
+  return `<svg viewBox="-1 -3 34 36" role="img" aria-label="Kari the cow, wearing ${look.gold?'gold':'pink'} headphones${look.crown?' and a crown':''}"><rect x="7" y="31" width="18" height="1" fill="#000" opacity=".18"/>
 ${sprite(body)}${sprite(al)}${sprite(ar)}${sprite(head,'kh')}</svg>`;
 }
 function vinylSVG(){
@@ -999,23 +1029,241 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 
 /* ---------------- storage ---------------- */
 async function loadCollection(){
-  try{const r=await window.storage.get('kari-collection',false);const v=JSON.parse(r.value);collection=Array.isArray(v.records)?v.records:[];}
+  try{const v=JSON.parse(await Store.get('kari-collection'));collection=Array.isArray(v.records)?v.records:[];}
   catch(e){ if(e&&e.code==='read_failed'){canSave=false;toast("Kari's saved crates couldn't load, so saving is off for this visit.");} }
   shownCrowd=0; renderShelf(); renderCrowd(false); shownCrowd=$('#crowd').children.length; renderDecor(false);
 }
 async function saveCollection(){
-  if(!canSave||!window.storage) return;
-  try{const r=await window.storage.set('kari-collection',JSON.stringify({records:collection.slice(-500)}),false);if(!r) console.error('Save failed');}
+  if(!canSave) return;
+  try{const r=await Store.set('kari-collection',JSON.stringify({records:collection.slice(-500)}));if(!r) console.error('Save failed');}
   catch(e){console.error('Storage error',e);}
 }
 
+/* ---------------- daily spin, streaks, Kari's Pick, fan favourites ---------------- */
+const FANFAV={
+ "The Beatles":"Dear Prudence|Hey Bulldog|Rain","The Rolling Stones":"Moonlight Mile|Dead Flowers","The Beach Boys":"Surf's Up|Feel Flows",
+ "Bob Dylan":"Visions of Johanna|Desolation Row","ABBA":"The Day Before You Came|Lay All Your Love on Me","Queen":"'39|Spread Your Wings",
+ "Fleetwood Mac":"Silver Springs|Sara","Elton John":"Mona Lisas and Mad Hatters|Levon","David Bowie":"Five Years|Quicksand",
+ "Michael Jackson":"Human Nature|Liberian Girl","Prince":"The Ballad of Dorothy Parker|Sometimes It Snows in April","Nirvana":"Drain You|Lounge Act",
+ "Mariah Carey":"The Roof (Back in Time)","Oasis":"Acquiesce|Half the World Away|Talk Tonight","Radiohead":"Let Down|Weird Fishes/Arpeggi|Reckoner",
+ "Taylor Swift":"All Too Well|Dear John","Adele":"Hometown Glory","Drake":"Marvins Room|Furthest Thing","Bruno Mars":"Talking to the Moon",
+ "Billie Eilish":"idontwannabeyouanymore","Olivia Rodrigo":"enough for you","Harry Styles":"Matilda|Sweet Creature",
+ "Pink Floyd":"Echoes","Led Zeppelin":"Ten Years Gone|The Rain Song","Frank Ocean":"Self Control|White Ferrari"
+};
+const isFanFav=(artist,key)=>!!FANFAV[artist]&&FANFAV[artist].split('|').some(t=>norm(t)===key);
+const TIER=Object.fromEntries(TIERS.map(t=>[t.key,t]));
+const TIER_RANK={miss:0,hit:1,fan:2,album:3,bside:4,deep:5,pick:6};
+const TIER_EMOJI={miss:'⬛',hit:'🎵',fan:'🙃',album:'💿',bside:'⭐',deep:'🔥',pick:'👑'};
+const cheerKey=k=>({fan:'hit',pick:'deep'}[k]||k);
+
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let a=seed;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const LAUNCH='2026-12-11';
+function dayKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const daysBetween=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+const dayNum=(k=dayKey())=>daysBetween(LAUNCH,k)+1;
+function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const mins=Math.max(1,Math.round((m-n)/60000));return mins>=60?`${Math.floor(mins/60)}h ${mins%60}m`:`${mins}m`;}
+// Same seven artists for everyone on a given day: one per decade, picked from the date.
+function dailyArtists(k=dayKey()){const r=rng(hashStr('kari-daily|'+k));return ERAS.map(([dec])=>{const p=ROSTER[dec].split('|');return p[Math.floor(r()*p.length)];});}
+const DAILY_REF=7*1500;
+const chartPos=score=>Math.max(1,100-Math.round(Math.min(1,score/DAILY_REF)*99));
+
+// Kari's Pick: one well-known-to-fans song per artist per day (from the B-side band, not the very bottom).
+function pickFor(artist,list){
+  if(!list||list.length<4) return null;
+  const n=list.length, lo=Math.floor(.55*(n-1)), hi=Math.floor(.88*(n-1));
+  const c=list.slice(lo,hi+1).filter(s=>!s.filler);
+  const r=rng(hashStr(dayKey()+'|'+artist));
+  return c.length?c[Math.floor(r()*c.length)]:list[Math.floor(.7*(n-1))];
+}
+function ladderFrom(list){
+  if(!list||list.length<4) return null;
+  const n=list.length, at=f=>{let i=Math.min(n-1,Math.floor(f*(n-1)));while(i<n-1&&list[i].filler)i++;return list[i];};
+  return [['hit',.03],['album',.42],['bside',.75],['deep',.96]].map(([k,f])=>{const s=at(f);return {tier:k,title:s.title,n:s.n,preview:s.preview};});
+}
+async function extrasFor(artist,src){
+  let list=null;
+  if(src==='itunes'||src==='deezer'||(!src&&Data.isLive())){try{list=await Data.prepare(artist);}catch(e){}}
+  if(!list||!list.length) list=offlineList(artist);
+  if(!list.length) return {ladder:null,pickSong:null};
+  return {ladder:ladderFrom(list),pickSong:pickFor(artist,list)};
+}
+async function attachExtras(artist,r){
+  if(!r||r.status==='error') return r;
+  const ex=await extrasFor(artist,r.source);
+  r.ladder=ex.ladder; r.pickSong=ex.pickSong;
+  if(r.status==='valid'){
+    if(ex.pickSong&&r.key===ex.pickSong.n) r.special='pick';
+    else if(isFanFav(artist,r.key)) r.special='fan';
+  }
+  return r;
+}
+function ladderHTML(ex,deepest){
+  const L=ex&&ex.ladder, P=ex&&ex.pickSong;
+  if(!L&&!P) return deepest?`<div class="reveal">Deepest cut Kari knows: <b>${esc(deepest)}</b></div>`:'';
+  const row=(k,label,s,cls='')=>`<div class="lrow ${cls}"><span class="pill" style="--c:${tierColor(k)}">${label}</span><span class="lt">${esc(s.title)}</span>${s.preview?`<button class="playbtn" data-u="${esc(s.preview)}" aria-label="Play a preview of ${esc(s.title)}">▶</button>`:''}</div>`;
+  return `<div class="ladder"><div class="lhead">The crate ladder for ${esc(G?G.artist:'')}</div>${(L||[]).map(s=>row(s.tier,TIER[s.tier].short,s)).join('')}${P?row('pick',"Kari's Pick 👑",P,'pk'):''}</div>`;
+}
+async function fillLadder(r){
+  const artist=G.artist, slot=$('#ladderSlot'); if(!slot) return;
+  const ex=(r&&(r.ladder||r.pickSong))?r:await extrasFor(artist,r&&r.source);
+  const el=$('#ladderSlot'); if(!el||G.artist!==artist) return;
+  el.innerHTML=ladderHTML(ex,r&&r.deepest);
+  el.querySelectorAll('.playbtn').forEach(b=>b.onclick=()=>playPreview(b.dataset.u));
+  if(G.mode==='daily'&&ex&&ex.pickSong){const last=G.daily.rounds[G.daily.rounds.length-1];if(last&&last.a===artist&&!last.pick){last.pick=ex.pickSong.title;saveDaily();}}
+}
+
+/* storage: Claude's storage when inside Claude, the browser's own storage elsewhere (e.g. GitHub Pages) */
+const Store={
+  async get(k){
+    if(window.storage){const r=await window.storage.get(k,false);return r.value;}
+    let v; try{v=window.localStorage.getItem(k);}catch(e){const er=new Error('read failed');er.code='read_failed';throw er;}
+    if(v===null) throw new Error('missing'); return v;
+  },
+  async set(k,v){
+    if(window.storage) return await window.storage.set(k,v,false);
+    try{window.localStorage.setItem(k,v);return {key:k};}catch(e){return null;}
+  }
+};
+let daily={hist:{},streak:{count:0,last:null,freezeAt:null}}, canSaveDaily=true;
+async function loadDaily(){
+  try{const v=JSON.parse(await Store.get('kari-daily'));if(v&&v.hist) daily={hist:v.hist,streak:v.streak||daily.streak};}
+  catch(e){if(e&&e.code==='read_failed') canSaveDaily=false;}
+  updateStreakUI(); refreshSetup();
+}
+async function saveDaily(){
+  if(!canSaveDaily) return;
+  const keep={}, today=dayKey();
+  for(const k in daily.hist) if(daysBetween(k,today)<=60) keep[k]=daily.hist[k];
+  daily.hist=keep;
+  try{const r=await Store.set('kari-daily',JSON.stringify(daily));if(!r) console.error('Daily save failed');}catch(e){console.error('Storage error',e);}
+}
+const freeSkipOK=(s,k)=>!s.freezeAt||daysBetween(s.freezeAt,k)>=7;
+function streakNow(){
+  const s=daily.streak,k=dayKey(); if(!s.last) return 0;
+  const g=daysBetween(s.last,k);
+  return g<=1||(g===2&&freeSkipOK(s,k))?s.count:0;
+}
+function bumpStreak(k){
+  const s=daily.streak; if(s.last===k) return;
+  const g=s.last?daysBetween(s.last,k):99;
+  if(g===1) s.count++;
+  else if(g===2&&freeSkipOK(s,k)){s.count++;s.freezeAt=k;toast("You missed a day, so Kari used this week's free skip to save your streak!");}
+  else s.count=1;
+  s.last=k;
+  const msg={3:"3-day streak! Kari's headphones turned gold!",7:"7-day streak! Kari earned her crown!",14:"14-day streak! You're a crate-digging legend!",30:"30-day streak! Kari's biggest fan!"}[s.count];
+  if(msg) setTimeout(()=>toast(msg),1200);
+  updateStreakUI();
+}
+function updateStreakUI(){
+  const st=streakNow();
+  $('#streakChip').hidden=!st; $('#streakN').textContent=st;
+  $('#kari').innerHTML=kariSVG({gold:st>=3,crown:st>=7});
+}
+function dailyRecord(x){
+  const d=G.daily; d.rounds.push(x);
+  const h=daily.hist[d.key]={rounds:d.rounds,done:d.rounds.length>=7};
+  if(h.done){h.score=d.rounds.reduce((s,y)=>s+y.pts,0);h.chart=chartPos(h.score);bumpStreak(d.key);}
+  saveDaily(); updateClock();
+}
+function shareText(k){
+  const h=daily.hist[k], st=streakNow();
+  const url=(/^https?:$/.test(location.protocol)&&!IN_CLAUDE)?`\n${location.origin}${location.pathname}`:'';
+  return `Kari's Daily Spin #${dayNum(k)} 🐄\n${h.rounds.map(x=>TIER_EMOJI[x.tier]).join('')}\nKari's Hot 100: #${h.chart} (${h.score.toLocaleString()} pts)${st>1?`\n🔥 ${st}-day streak`:''}${url}`;
+}
+async function shareResult(text){
+  if(navigator.share){try{await navigator.share({text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(text);toast('Copied! Paste it into your group chat.');}
+  catch(e){const box=$('#shareBox');if(box){const r=document.createRange();r.selectNodeContents(box);const s=getSelection();s.removeAllRanges();s.addRange(r);}toast('Select the text above and copy it to share.');}
+}
+function showDailySummary(){
+  stopPreview(); if(G) G.phase='over';
+  const k=dayKey(), h=daily.hist[k]; if(!h||!h.done) return;
+  const st=streakNow(), text=shareText(k);
+  $('#overSheet').innerHTML=`<h2>#${h.chart} on Kari's Hot 100</h2>
+    <p class="lead">Daily Spin #${dayNum(k)}: ${h.score.toLocaleString()} points${st>1?`, and a ${st}-day streak 🔥`:''}.</p>
+    <div class="emrow" aria-hidden="true">${h.rounds.map(x=>TIER_EMOJI[x.tier]).join('')}</div>
+    <div class="center"><button class="btn primary" id="shareBtn">Share result</button></div>
+    <ul class="crate">${h.rounds.map((x,i)=>`<li><span class="dec">${eraLabel(ERAS[i][0])}</span><span><span class="t">${x.t?esc(x.t):'No answer'}</span> <span class="a">by ${esc(x.a)}${x.pick&&x.tier!=='pick'?`. Kari's Pick: ${esc(x.pick)}`:''}</span></span><span class="pill" style="--c:${x.tier==='miss'?'var(--soft)':tierColor(x.tier)}">${x.tier==='miss'?'Miss':TIER[x.tier].short} +${x.pts.toLocaleString()}</span></li>`).join('')}</ul>
+    <pre class="sharebox" id="shareBox">${esc(text)}</pre>
+    <p class="lead" style="margin:8px 0 0">A new Daily Spin arrives in ${untilMidnight()}.</p>
+    <div class="setup-foot"><button class="btn ghost" id="practiceBtn">Keep playing</button><button class="btn ghost" id="closeOver">Close</button></div>`;
+  $('#overModal').hidden=false;
+  say(h.chart<=10?"Top ten! You're a chart-topper!":"That's today's spin! See you tomorrow?"); react('cheer',['🎉','♪','📈'],2500); Music.cheer('album');
+  $('#shareBtn').onclick=()=>shareResult(text);
+  $('#practiceBtn').onclick=()=>{$('#overModal').hidden=true;G=null;renderPlayers();updateClock();idlePanel();setMode('vibe');$('#setupModal').hidden=false;};
+  $('#closeOver').onclick=()=>{$('#overModal').hidden=true;G=null;renderPlayers();updateClock();idlePanel();};
+}
+
+/* ---------------- scoring + showdown ---------------- */
+function applyScore(p,r,speed){
+  const base=tierFor(r.percentile,r.filler); let tier=base;
+  if(r.special==='pick') tier=TIER.pick; else if(r.special==='fan'&&base.min>=25) tier=TIER.fan;
+  const pts=tier.pts+tier.bonus+speed; p.score+=pts;
+  if(r.key) usedSet(G.artist).add(r.key);
+  const rec={t:r.title,a:G.artist,tier:tier.key,p:p.name,ts:Date.now()};
+  collection.push(rec); p.recs.push(rec); saveCollection();
+  const detail=[`${tier.pts.toLocaleString()} ${tier.key==='pick'?"Kari's Pick":tier.short.toLowerCase()}`];
+  if(tier.bonus) detail.push(`${tier.bonus} ${tier.key==='pick'?"Kari's Pick":'Deep Cut'} bonus`);
+  if(speed) detail.push(`${speed} speed`);
+  return {tier,pts,detail};
+}
+function lockIn(e){
+  e.p=G.cur; e.speed=e.r&&e.r.status==='valid'&&G.turnSec?Math.round(Math.max(0,G.turnLeft)/1000)*5:0;
+  G.round.answers.push(e); G.input=''; stopPreview();
+  if(G.cur<G.players.length-1){
+    G.phase='handoff'; const nx=G.players[G.cur+1];
+    say("Locked in! No peeking!");
+    $('#panel').innerHTML=`<div class="center"><div class="prompt">🔒 ${esc(G.players[G.cur].name)}'s answer is locked in.</div>
+      <p class="prompt" style="font-weight:600;font-size:14px">Pass the device to ${esc(nx.name)}. Everyone else, look away!</p>
+      <button class="btn primary" id="readyBtn">I'm ${esc(nx.name)}, ready</button></div>`;
+    $('#readyBtn').onclick=()=>{G.cur++;renderPlayers();G.phase='answer';G.turnLeft=G.turnSec*1000;renderAnswer();};
+  } else showdownReveal();
+}
+function showdownReveal(){
+  G.phase='result';
+  const count={}; G.round.answers.forEach(e=>{if(e.r&&e.r.status==='valid') count[e.r.key]=(count[e.r.key]||0)+1;});
+  const clashes=Object.values(count).some(c=>c>1);
+  let best=null; const rows=[];
+  G.round.answers.forEach(e=>{
+    const p=G.players[e.p];
+    if(e.r&&e.r.status==='valid'){
+      if(count[e.r.key]>1){rows.push({p,title:e.r.title,label:'Clash!',key:'miss',pts:0});return;}
+      const s=applyScore(p,e.r,e.speed); rows.push({p,title:e.r.title,label:s.tier.short,key:s.tier.key,pts:s.pts});
+      if(!best||TIER_RANK[s.tier.key]>TIER_RANK[best.tier.key]) best={tier:s.tier,r:e.r};
+    } else rows.push({p,title:e.text||'',label:e.why==='timeout'?"Time's up":e.why==='skip'?'Passed':'Not found',key:'miss',pts:0});
+  });
+  renderPlayers(); renderShelf(true); renderCrowd(true); renderDecor(true);
+  if(best){
+    say(clashes?"Clash! Matching answers cancel out!":pick(best.tier.lines));
+    react(best.tier.react,best.tier.emotes,3000); Music.cheer(cheerKey(best.tier.key));
+    if(TIER_RANK[best.tier.key]>=5) confetti(110); playPreview(best.r.preview);
+  } else { say(clashes?"Total clash! Nobody scores this round!":"Nobody found one this round!"); react('aww',['💤'],1800); Music.aww(); }
+  const withLadder=G.round.answers.map(e=>e.r).find(r=>r&&(r.ladder||r.pickSong));
+  renderResult(`<div class="result"><div class="res-top"><span class="badge" style="--tc:var(--accent)">Showdown results</span></div>
+    <div class="song">${esc(G.artist)}</div>
+    <ul class="sdlist">${rows.map(x=>`<li style="--pc:${x.p.color}"><b class="who">${esc(x.p.name)}</b><span class="ans">${x.title?esc(x.title):'No answer'}</span><span class="pill" style="--c:${x.key==='miss'?'var(--soft)':tierColor(x.key)}">${x.label}</span><span class="pp">+${x.pts.toLocaleString()}</span></li>`).join('')}</ul>
+    ${clashes?`<div class="ptsd">Matching answers cancel out, so a song only you thought of is worth the most.</div>`:''}
+    <div id="ladderSlot"></div></div>`);
+  fillLadder(withLadder);
+}
+
 /* ---------------- game state ---------------- */
-const setup={mode:'timed',len:5,turn:30,eras:[],players:['Player 1']};
+const setup={mode:'daily',len:5,turn:30,eras:[],rule:'turns',players:['Player 1']};
 let G=null;
 function newGame(){
+  if(setup.mode==='daily'){
+    const k=dayKey(), h=daily.hist[k]||{rounds:[]};
+    G={mode:'daily',gameLeft:Infinity,turnSec:25,turnLeft:0,showdown:false,
+       players:[{name:(setup.players[0]||'').trim()||'You',color:PCOLORS[0],score:h.rounds.reduce((a,x)=>a+x.pts,0),recs:[]}],
+       cur:-1,artist:null,used:{},eras:[],queue:[],phase:'idle',over:false,input:'',
+       daily:{key:k,artists:dailyArtists(k),rounds:[...h.rounds]}};
+    renderPlayers(); updateClock(); return;
+  }
   G={mode:setup.mode,gameLeft:setup.mode==='timed'?setup.len*60000:Infinity,turnSec:setup.turn,turnLeft:0,
      players:setup.players.map((n,i)=>({name:n.trim()||`Player ${i+1}`,color:PCOLORS[i],score:0,recs:[]})),
-     cur:-1,artist:null,used:{},eras:[...setup.eras],queue:shuffle(eraPool(setup.eras)),phase:'idle',over:false,input:''};
+     cur:-1,artist:null,used:{},eras:[...setup.eras],queue:shuffle(eraPool(setup.eras)),phase:'idle',over:false,input:'',
+     showdown:setup.players.length>1&&setup.rule==='showdown'};
   renderPlayers(); updateClock();
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -1025,7 +1273,10 @@ function renderPlayers(){
   $('#players').innerHTML=G.players.map((p,i)=>`<span class="pchip${i===G.cur?' cur':''}" style="--pc:${p.color}">${esc(p.name)}: <b>${p.score.toLocaleString()}</b></span>`).join('');
 }
 const fmt=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
-function updateClock(){ $('#clock').textContent=!G?'–':G.mode==='vibe'?'∞ vibing':fmt(Math.max(0,G.gameLeft)); }
+function updateClock(){
+  $('#clockLbl').textContent=G&&G.mode==='daily'?'Daily':'Time';
+  $('#clock').textContent=!G?'–':G.mode==='daily'?`Spin ${Math.min(7,G.daily.rounds.length+(G.phase==='result'||G.phase==='over'?0:1))} of 7`:G.mode==='vibe'?'∞ vibing':fmt(Math.max(0,G.gameLeft));
+}
 
 let lastTick=performance.now();
 setInterval(()=>{
@@ -1034,7 +1285,7 @@ setInterval(()=>{
   if(G.mode==='timed'){G.gameLeft-=dt;updateClock();}
   if(G.turnSec){G.turnLeft-=dt;const f=$('#tbarFill');if(f){const pct=clamp(G.turnLeft/(G.turnSec*1000),0,1);f.style.width=pct*100+'%';f.parentElement.classList.toggle('low',pct<0.25);}
     const tl=$('#turnLeft');if(tl) tl.textContent=Math.max(0,Math.ceil(G.turnLeft/1000))+'s';}
-  if(G.mode==='timed'&&G.gameLeft<=0){G.over=true;timeUp();}
+  if(G.mode==='timed'&&G.gameLeft<=0&&!G.over){G.over=true;timeUp();}
   else if(G.turnSec&&G.turnLeft<=0) timeUp();
 },100);
 function timeUp(){const v=($('#answerInput')||{}).value||'';if(v.trim()) submit(v.trim());else resolveMiss('timeout');}
@@ -1042,22 +1293,25 @@ function timeUp(){const v=($('#answerInput')||{}).value||'';if(v.trim()) submit(
 /* ---------------- turn flow ---------------- */
 async function startTurn(){
   stopPreview();
+  if(G.mode==='daily'&&G.daily.rounds.length>=7) return showDailySummary();
   if(G.over){return showGameOver();}
-  G.cur=(G.cur+1)%G.players.length; renderPlayers();
+  if(G.showdown){G.cur=0;G.round={answers:[]};} else G.cur=(G.cur+1)%G.players.length;
+  renderPlayers();
   const p=G.players[G.cur];
-  { const pool=eraPool(G.eras); G.queue=G.queue.filter(a=>pool.includes(a)); if(G.queue.length===0) G.queue=shuffle(pool); }
-  G.artist=G.queue.pop(); G.phase='spin'; Data.maybeRecheck();
+  if(G.mode==='daily') G.artist=G.daily.artists[G.daily.rounds.length];
+  else { const pool=eraPool(G.eras); G.queue=G.queue.filter(a=>pool.includes(a)); if(G.queue.length===0) G.queue=shuffle(pool); G.artist=G.queue.pop(); }
+  G.phase='spin'; Data.maybeRecheck(); updateClock();
   Data.prepare(G.artist).catch(()=>{});
   $('#room').classList.add('spinning'); Music.spin();
-  say(G.players.length>1?`Spinning for ${p.name}!`:pick(["Let's spin one!","Ooh, what's next on the decks?","Here we go!"]));
+  say(G.mode==='daily'?`Daily Spin, record ${G.daily.rounds.length+1} of 7!`:G.showdown?"Showdown! Everyone gets the same artist!":G.players.length>1?`Spinning for ${p.name}!`:pick(["Let's spin one!","Ooh, what's next on the decks?","Here we go!"]));
   $('#panel').innerHTML=`<div class="turnhead"><span class="who" style="--pc:${p.color}">${esc(p.name)}'s turn</span></div>
-    <div class="prompt center">Kari is spinning ${G.eras.length?`the ${G.eras.map(eraLabel).join(' and ')} crate`:'the crates'}…<span class="artist flick" id="flick">♪</span></div>`;
+    <div class="prompt center">Kari is spinning ${G.mode==='daily'?`the ${eraLabel(DECADE[G.artist])} crate`:G.eras.length?`the ${G.eras.map(eraLabel).join(' and ')} crate`:'the crates'}…<span class="artist flick" id="flick">♪</span></div>`;
   const fl=$('#flick'),pool=eraPool(G.eras);let k=0;
   const iv=setInterval(()=>{fl.textContent=pool[(k++*7)%pool.length];},85);
   await sleep(1600); clearInterval(iv);
   $('#room').classList.remove('spinning'); Music.land();
   G.phase='answer'; G.turnLeft=G.turnSec*1000; renderAnswer();
-  say(pick([`Name a ${G.artist} song!`,`${G.artist}! Go deep!`,`Ooh, ${G.artist}. Whatcha got?`]));
+  say(G.showdown?`Everyone name a ${G.artist} song, in secret!`:pick([`Name a ${G.artist} song!`,`${G.artist}! Go deep!`,`Ooh, ${G.artist}. Whatcha got?`]));
 }
 function renderAnswer(msg){
   const p=G.players[G.cur];
@@ -1070,7 +1324,7 @@ function renderAnswer(msg){
       <button class="btn primary" id="submitBtn">Drop the needle</button>
       <button class="btn ghost" id="skipBtn">Pass</button>
     </div>
-    <p class="hint${msg?' warn':''}">${msg?esc(msg):'Deeper cuts score more. Live versions and remixes count as the original.'}</p>`;
+    <p class="hint${msg||G.showdown?' warn':''}">${msg?esc(msg):G.showdown?'Showdown: everyone else, look away! Matching answers cancel out.':'Deeper cuts score more. Live versions and remixes count as the original.'}</p>`;
   const inp=$('#answerInput'); inp.focus({preventScroll:true});
   inp.addEventListener('input',()=>G.input=inp.value);
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim()) submit(inp.value.trim());});
@@ -1108,25 +1362,19 @@ async function submit(text,forced){
   if(r.status==='invalid') return resolveMiss('invalid',r,text);
   resolveHit(r);
 }
-function tierFor(pct,filler){let t=TIERS[0];for(const x of TIERS) if(pct>=x.min) t=x; if(filler&&(t.key==='bside'||t.key==='deep')) t=TIERS[1]; return t;}
+function tierFor(pct,filler){let t=TIERS[0];for(const x of TIERS) if(x.min!==undefined&&pct>=x.min) t=x; if(filler&&(t.key==='bside'||t.key==='deep')) t=TIERS[1]; return t;}
 function resolveHit(r){
+  if(G.showdown) return lockIn({r});
   G.phase='result'; G.input='';
-  const p=G.players[G.cur], tier=tierFor(r.percentile,r.filler);
-  const speed=G.turnSec?Math.round(Math.max(0,G.turnLeft)/1000)*5:0;
-  const pts=tier.pts+tier.bonus+speed; p.score+=pts; renderPlayers();
-  usedSet(G.artist).add(r.key);
-  const rec={t:r.title,a:G.artist,tier:tier.key,p:p.name,ts:Date.now()};
-  collection.push(rec); p.recs.push(rec); saveCollection();
+  const p=G.players[G.cur], speed=G.turnSec?Math.round(Math.max(0,G.turnLeft)/1000)*5:0;
+  const {tier,pts,detail}=applyScore(p,r,speed); renderPlayers();
   renderShelf(true); renderCrowd(true); renderDecor(true);
   say(pick(tier.lines));
-  react(tier.react,tier.emotes,tier.key==='deep'?4200:2800);
-  Music.cheer(tier.key);
-  if(tier.key==='deep') confetti(110); else if(tier.key==='bside') confetti(45);
+  react(tier.react,tier.emotes,TIER_RANK[tier.key]>=5?4200:2800);
+  Music.cheer(cheerKey(tier.key));
+  if(tier.key==='pick') confetti(150); else if(tier.key==='deep') confetti(110); else if(tier.key==='bside') confetti(45);
   playPreview(r.preview);
-  const detail=[`${tier.pts} ${tier.name.toLowerCase().replace('!','')}`];
-  if(tier.bonus) detail.push(`${tier.bonus} Deep Cut bonus`);
-  if(speed) detail.push(`${speed} speed`);
-  const showReveal=r.deepest&&norm(r.deepest)!==r.key&&tier.key!=='deep';
+  if(G.mode==='daily') dailyRecord({a:G.artist,t:r.title,tier:tier.key,pts,pick:r.pickSong?r.pickSong.title:null});
   const src=r.honor?"Counted on the room's word"
     :r.source==='itunes'?'Ranked by iTunes catalog popularity':r.source==='deezer'?'Ranked by Deezer popularity'
     :r.source==='offline'?`Ranked by Kari's built-in crates (a rough popularity order)${r.why?`, because the live lookup for ${esc(G.artist)} failed: ${esc(r.why)}`:''}`
@@ -1135,24 +1383,27 @@ function resolveHit(r){
     <div class="res-top"><span class="badge">${tier.name}</span><span class="pts">+${pts.toLocaleString()}</span></div>
     <div class="song">“${esc(r.title)}” <span>by ${esc(G.artist)}</span></div>
     <div class="ptsd">${detail.join(' + ')}</div>
+    ${tier.key==='fan'?`<div class="ptsd">Fan Favourites are the "secret" deep cuts every superfan names, so they score less than they look.</div>`:''}
     ${meter(r.percentile)}
-    ${showReveal?`<div class="reveal">Deepest cut Kari knows: <b>${esc(r.deepest)}</b></div>`:''}
+    <div id="ladderSlot"></div>
     <div class="src">${r.filler?'Intros and interludes top out at album track. ':''}${src}${r.preview?'. Playing a preview.':''}</div></div>`);
+  fillLadder(r);
 }
 async function findDeep(artist){
   if(Data.isLive()){try{const l=await Data.prepare(artist);const d=[...l].reverse().find(s=>!s.filler);if(d) return d.title;}catch(e){}}
   const l=offlineList(artist); return l.length?l[l.length-1].title:null;
 }
 function resolveMiss(why,r,text){
+  if(G.showdown) return lockIn({r,why,text});
   G.phase='result'; G.input='';
-  const deep=r&&r.deepest;
   if(why==='timeout') say("Time's up! The needle skipped!"); else if(why==='skip') say("Passing? No worries, next record!"); else say(pick(MISS_LINES));
   react('aww',why==='invalid'?['❓','💧']:['💤'],1800); Music.aww();
+  if(G.mode==='daily') dailyRecord({a:G.artist,t:null,tier:'miss',pts:0,pick:r&&r.pickSong?r.pickSong.title:null});
   const label=why==='invalid'?'Not in the crates':why==='timeout'?"Time's up":'Passed';
   renderResult(`<div class="result miss"><div class="res-top"><span class="badge">${label}</span><span class="pts">+0</span></div>
     ${why==='invalid'?`<div class="song">“${esc(text)}” <span>isn't a ${esc(G.artist)} song Kari can find</span></div>`:''}
-    <div class="reveal" id="missReveal" ${deep?'':'hidden'}>${deep?`A deep cut you could've named: <b>${esc(deep)}</b>`:''}</div></div>`);
-  if(!deep) findDeep(G.artist).then(d=>{const el=$('#missReveal');if(d&&el){el.hidden=false;el.innerHTML=`A deep cut you could've named: <b>${esc(d)}</b>`;}});
+    <div id="ladderSlot"></div></div>`);
+  fillLadder(r);
 }
 function meter(p){
   return `<div class="meter" aria-label="Obscurity ${Math.round(p)} out of 100"><span class="pin" style="--p:${clamp(p,1,99)}%"></span></div>
@@ -1160,7 +1411,8 @@ function meter(p){
 }
 function renderResult(html){
   const next=G.players[(G.cur+1)%G.players.length];
-  const label=G.over?'See final results':G.players.length>1?`Pass to ${next.name}`:'Next spin';
+  const label=G.mode==='daily'?(G.daily.rounds.length>=7?"See today's chart":`Next spin (${G.daily.rounds.length+1} of 7)`)
+    :G.over?'See final results':G.showdown?'Next round':G.players.length>1?`Pass to ${next.name}`:'Next spin';
   $('#panel').innerHTML=html+`<div class="center"><button class="btn primary" id="nextBtn">${esc(label)}</button></div>`;
   $('#nextBtn').onclick=startTurn; $('#nextBtn').focus({preventScroll:true});
 }
@@ -1210,12 +1462,24 @@ function renderPlist(){
   $('#plist').querySelectorAll('input').forEach(inp=>inp.oninput=()=>setup.players[+inp.dataset.i]=inp.value);
   $('#plist').querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>{setup.players.splice(+b.dataset.x,1);renderPlist();});
   $('#addPlayer').hidden=setup.players.length>=4;
+  refreshSetup();
 }
+function refreshSetup(){
+  const d=setup.mode==='daily', multi=setup.players.length>1, k=dayKey(), h=daily.hist[k], st=streakNow();
+  $('#eraField').hidden=d; $('#lenField').hidden=setup.mode!=='timed'; $('#turnField').hidden=d; $('#playersField').hidden=d; $('#ruleField').hidden=d||!multi;
+  $('#dailyInfo').hidden=!d;
+  $('#dailyInfo').textContent=h&&h.done
+    ?`You've played today's Daily Spin (#${dayNum(k)}) and reached #${h.chart} on Kari's Hot 100. A new one arrives in ${untilMidnight()}.`
+    :`Daily Spin #${dayNum(k)}: seven artists, one from each decade, 25 seconds each, one try per day. Everyone gets the same artists, so you can compare scores.${h&&h.rounds.length?` You're ${h.rounds.length} of 7 in.`:''}${st?` Current streak: ${st} day${st>1?'s':''}.`:''}`;
+  $('#startBtn').textContent=d?(h&&h.done?"See today's result":h&&h.rounds.length?"Resume today's spin":"Start today's spin"):'Start the party';
+  $('#ruleHint').textContent=setup.rule==='showdown'?'Everyone answers the same artist in secret, then all answers are revealed. Matching answers cancel out!':'Each player gets their own artist.';
+}
+function setMode(m){ setup.mode=m; $('#modeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===m)); refreshSetup(); }
 function idlePanel(){
   $('#panel').innerHTML=`<div class="thinking">The party is paused. <button class="btn primary" id="openSetup" style="margin-left:8px">Start a new game</button></div>`;
-  $('#openSetup').onclick=()=>{$('#setupModal').hidden=false;};
+  $('#openSetup').onclick=()=>{refreshSetup();$('#setupModal').hidden=false;};
 }
-bindSeg('#modeSeg','mode',()=>{$('#lenField').hidden=setup.mode==='vibe';});
+bindSeg('#modeSeg','mode',refreshSetup); bindSeg('#ruleSeg','rule',refreshSetup);
 bindSeg('#lenSeg','len'); bindSeg('#turnSeg','turn');
 (function bindEra(){
   const seg=$('#eraSeg');
@@ -1233,15 +1497,20 @@ $('#startBtn').onclick=async()=>{
   IOSAudio.unlock();
   $('#setupModal').hidden=true;
   const ok=await Music.start(); if(!ok) toast("Music couldn't start in this browser, but the game still works.");
+  if(setup.mode==='daily'&&daily.hist[dayKey()]&&daily.hist[dayKey()].done) return showDailySummary();
   newGame(); startTurn();
 };
 $('#musicBtn').onclick=async()=>{IOSAudio.unlock();Music.on=!Music.on;$('#musicBtn').classList.toggle('off',!Music.on);$('#musicBtn').setAttribute('aria-pressed',Music.on);if(Music.on) await Music.start(); Music.apply();};
 $('#sfxBtn').onclick=()=>{IOSAudio.unlock();Music.sfx=!Music.sfx;$('#sfxBtn').classList.toggle('off',!Music.sfx);$('#sfxBtn').setAttribute('aria-pressed',Music.sfx);if(!Music.sfx) stopPreview();};
-$('#endBtn').onclick=()=>{if(G&&G.phase!=='over') showGameOver(); else $('#setupModal').hidden=false;};
+$('#endBtn').onclick=()=>{
+  if(G&&G.mode==='daily'){stopPreview();G=null;renderPlayers();updateClock();idlePanel();refreshSetup();$('#setupModal').hidden=false;toast("Your Daily Spin is saved. Resume it any time today.");return;}
+  if(G&&G.phase!=='over') showGameOver(); else {refreshSetup();$('#setupModal').hidden=false;}
+};
 $('#shelf').onclick=showCrates;
 
 /* ---------------- boot ---------------- */
 $('#kari').innerHTML=kariSVG();
+loadDaily();
 $('#ttL').innerHTML=vinylSVG(); $('#ttR').innerHTML=vinylSVG();
 $('#musicBtn').innerHTML=iconSVG(ICONS.note,true); $('#sfxBtn').innerHTML=iconSVG(ICONS.bell,true); $('#endBtn').innerHTML=iconSVG(ICONS.stop,false);
 renderPlist();
