@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kari's Krazy Spin Party</title>
+<title>Spin Party</title>
+<script>(function(){var t='dark';try{if(!window.storage){var v=localStorage.getItem('spin-theme');if(v==='dark'||v==='light')t=v;}}catch(e){}document.documentElement.dataset.theme=t;})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -20,16 +21,14 @@
   --pixel:"Press Start 2P","Courier New",monospace;
   --step:polygon(30% 0,70% 0,70% 15%,85% 15%,85% 30%,100% 30%,100% 70%,85% 70%,85% 85%,70% 85%,70% 100%,30% 100%,30% 85%,15% 85%,15% 70%,0 70%,0 30%,15% 30%,15% 15%,30% 15%);
 }
-@media (prefers-color-scheme: dark){
-  :root{
+:root[data-theme="dark"]{
     color-scheme: dark;
-    --bg:#17111f; --ink:#f6e8f1; --muted:#b8a3b6; --card:#241a30; --soft:#352743; --edge:#6a5280; --outline:#0d0812;
-    --accent:#ff6f9c; --accent-ink:#17111f; --blue:#7cc6ff; --k3:#ffc23d;
+    --bg:#0e0915; --ink:#f4eaf6; --muted:#b29fbe; --card:#1b1327; --soft:#2c2040; --edge:#6d4f8f; --outline:#05030a;
+    --accent:#ff4fa3; --accent-ink:#0e0915; --blue:#4fd8ff; --k3:#ffd24a;
     --wall:#3d2b55; --wall2:#352549; --wain:#2a1d3d; --wain2:#21162f; --floor:#5a3a2a; --floor2:#4b3022; --seam:#2e1d15; --base:#24160f;
     --sky:#1a1f4a; --frame:#b9a6cf; --sun:#f3efd2; --stars:1; --cloud:0; --rug:#2f6f6a; --rug2:#235450; --rug3:#4a8a83;
-    --shelf:#6e4630; --bubble:#f6e8f1; --bubble-ink:#241a30; --night:1;
+    --shelf:#3a2552; --bubble:#f4eaf6; --bubble-ink:#1b1327; --night:1;
   }
-}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
 button,input{font-family:inherit;color:inherit}
@@ -38,7 +37,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .app{max-width:980px;margin:0 auto;padding:10px 12px 18px}
 
 /* top bar */
-.topbar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:8px}
+.topbar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:8px;position:relative;z-index:55}
+.modal .sheet{margin-top:min(90px,10vh)}
 .logo{font-family:var(--pixel);font-size:clamp(11px,2.4vw,19px);line-height:1.4;margin-right:auto;text-shadow:2px 2px 0 var(--soft)}
 .logo .k1{color:var(--accent)} .logo .k2{color:var(--blue)} .logo .k3{color:var(--k3)}
 .tools{display:flex;gap:9px}
@@ -176,7 +176,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .btn{border:3px solid var(--edge);border-radius:6px;padding:10px 16px;font-weight:900;font-size:15px;background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--edge);white-space:nowrap}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.ghost{background:var(--soft)}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn:active,.btn.pressed{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .btn:disabled{opacity:.5;cursor:default}
 .hint{font-size:12px;color:var(--muted);font-weight:600;margin:8px 0 0}
 .hint.warn{color:var(--accent);font-weight:800}
@@ -208,6 +208,57 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .reveal{margin:8px auto 0;max-width:520px;background:var(--soft);border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px}
 .src{font-size:11px;color:var(--muted);margin-top:6px}
 #nextBtn{margin-top:10px}
+/* theme toggle */
+.themebtn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 9px;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:5px;box-shadow:3px 3px 0 var(--accent);font-weight:900;font-size:13px}
+.themebtn .track{width:34px;height:18px;background:var(--soft);border:2px solid var(--ink);position:relative;flex:0 0 auto}
+.themebtn .knob{position:absolute;top:1px;left:1px;width:12px;height:12px;background:var(--ink);transition:left .2s steps(3)}
+.themebtn[aria-checked="true"] .track{background:var(--accent)}
+.themebtn[aria-checked="true"] .knob{left:17px;background:#fff}
+.themebtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--accent)}
+@media (max-width:600px){.themebtn{height:36px}.themebtn .tl-x{display:none}}
+/* which scenery belongs to which room */
+.club-only{display:none!important}
+:root[data-theme="dark"] .home-only{display:none!important}
+:root[data-theme="dark"] .club-only{display:block!important}
+:root[data-theme="dark"] .dancefloor{display:grid!important}
+/* the club */
+:root[data-theme="dark"] body{background:radial-gradient(circle at 50% 0,#2a0f3a 0,var(--bg) 55%)}
+:root[data-theme="dark"] .logo{text-shadow:0 0 6px var(--accent),2px 2px 0 #3a0f2c}
+:root[data-theme="dark"] .room{background:repeating-linear-gradient(90deg,#140b22 0 46px,#1f1036 46px 50px);box-shadow:5px 5px 0 var(--edge),0 0 24px rgba(255,79,163,.25)}
+:root[data-theme="dark"] .wain{background:#0b0713;border-top:4px solid var(--accent);box-shadow:0 -3px 10px var(--accent)}
+.dancefloor{position:absolute;left:0;right:0;bottom:0;height:31%;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:3px;background:#05030a;border-top:5px solid #2a1a3e}
+.dancefloor i{background:var(--tc);opacity:.25;animation:tile .984s steps(1,end) infinite;animation-delay:var(--td)}
+@keyframes tile{0%{opacity:.85}50%{opacity:.2}}
+.club-sign{position:absolute;right:5%;top:9%;font-family:var(--pixel);font-size:clamp(8px,1.6vw,15px);line-height:1.7;color:#fff;text-align:center;padding:7px 10px;border:3px solid var(--blue);
+  text-shadow:0 0 4px var(--blue),0 0 10px var(--blue);box-shadow:0 0 10px var(--blue),inset 0 0 8px var(--blue);animation:flick 4s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:1}91%{opacity:.55}93%{opacity:1}}
+.beams{position:absolute;inset:0;pointer-events:none;z-index:2}
+.beams i{position:absolute;top:0;width:20%;height:80%;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sweep 3.9s steps(12) infinite alternate}
+.beams i:nth-child(1){left:12%;background:linear-gradient(rgba(255,79,163,.45),transparent)}
+.beams i:nth-child(2){left:68%;background:linear-gradient(rgba(79,216,255,.4),transparent);animation-direction:alternate-reverse}
+@keyframes sweep{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.lasers{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s steps(3)}
+.room.has-neon .lasers{opacity:1}
+.lasers i{position:absolute;left:50%;top:2%;width:3px;height:120%;background:#57f2a8;box-shadow:0 0 6px #57f2a8;transform-origin:50% 0;animation:laser 1.97s steps(8) infinite alternate}
+.lasers i:nth-child(1){--a:-55deg}.lasers i:nth-child(2){--a:-20deg;animation-delay:-.5s}.lasers i:nth-child(3){--a:20deg;animation-delay:-1s}.lasers i:nth-child(4){--a:55deg;animation-delay:-1.5s}
+@keyframes laser{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) * -1))}}
+.bar{right:2%;bottom:25%;width:20%;height:31%}
+.room.has-lamp .bar{opacity:1;transform:none}
+.bar i{position:absolute;left:4%;right:4%;top:0;height:44%;border-bottom:4px solid #c9a227;
+  background:repeating-linear-gradient(90deg,transparent 0 5px,#3fd18a 5px 10px,transparent 10px 15px,#ffb03b 15px 20px,transparent 20px 25px,#ff4fa3 25px 30px,transparent 30px 35px,#8fd3ff 35px 40px);
+  clip-path:polygon(0 30%,100% 30%,100% 100%,0 100%)}
+.bar b{position:absolute;left:0;right:0;bottom:0;height:50%;background:#2a1a3e;border:3px solid var(--outline);border-top:5px solid #c9a227;box-shadow:0 0 12px rgba(255,79,163,.35)}
+:root[data-theme="dark"] .room::after{background:radial-gradient(circle at 88% 62%,rgba(255,79,163,.28) 0 60px,rgba(255,79,163,.12) 60px 120px,transparent 120px)}
+:root[data-theme="dark"] .poster{background:#0b0713;border-color:var(--accent);color:var(--accent);text-shadow:0 0 6px var(--accent);box-shadow:0 0 10px var(--accent)}
+:root[data-theme="dark"] .shelf .row{box-shadow:0 3px 0 var(--outline),0 7px 10px rgba(255,79,163,.45)}
+:root[data-theme="dark"] .kari{height:54%;aspect-ratio:58/33;bottom:15%}
+:root[data-theme="dark"] .kari .kh2{animation-delay:-.25s}
+:root[data-theme="dark"] .decks{aspect-ratio:3.6}
+:root[data-theme="dark"] .decks .top{background:#2a1a3e;box-shadow:inset 0 -5px 0 #150e20}
+:root[data-theme="dark"] .decks .leg{display:none}
+:root[data-theme="dark"] .tt{background:#1b1426;border-color:#05030a}
+.booth{position:absolute;left:3%;right:3%;top:40%;bottom:0;background:repeating-linear-gradient(90deg,#120c1c 0 12px,#1b1230 12px 24px);border:3px solid var(--outline);border-top:0;box-shadow:inset 0 4px 0 var(--accent)}
+:root[data-theme="dark"] .critter{aspect-ratio:23/27;height:33%}
 .chips{display:flex;gap:6px}
 .ladder{max-width:520px;margin:10px auto 0;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lhead{grid-column:1/-1;font-size:11px;font-weight:900;color:var(--muted)}
@@ -278,8 +329,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="logo"><span class="k1">Kari's</span> <span class="k2">Krazy</span> <span class="k3">Spin Party</span></div>
+    <div class="logo"><span class="k1">Spin</span> <span class="k3">Party</span></div>
     <div class="tools">
+      <button class="themebtn" id="themeBtn" role="switch" aria-checked="false" title="Dark mode"><span>Dark<span class="tl-x"> mode</span></span><span class="track"><span class="knob"></span></span></button>
       <button class="iconbtn" id="musicBtn" title="Music" aria-label="Music" aria-pressed="true"></button>
       <button class="iconbtn" id="sfxBtn" title="Sound effects" aria-label="Sound effects" aria-pressed="true"></button>
       <button class="iconbtn" id="endBtn" title="End game" aria-label="End game"></button>
@@ -293,8 +345,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
   <main class="room" id="room">
     <div class="wain"></div>
-    <div class="window"><div class="stars"></div><div class="sun"></div><div class="cloud"></div></div>
-    <div class="decor neon">SPIN♪MOO</div>
+    <div class="beams club-only"><i></i><i></i></div>
+    <div class="club-sign club-only">SPIN<br>PARTY</div>
+    <div class="window home-only"><div class="stars"></div><div class="sun"></div><div class="cloud"></div></div>
+    <div class="decor neon home-only">SPIN♪MOO</div>
     <div class="decor poster">MOO<br>WAVE</div>
     <div class="decor disco"><i></i><b></b></div>
     <button class="shelf" id="shelf" aria-label="Open Kari's record collection">
@@ -302,11 +356,14 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       <div class="row" id="shelfRow2"></div>
       <span class="tag" id="shelfTag">Kari's crates: 0</span>
     </button>
-    <div class="floor"></div>
-    <div class="rug"></div>
-    <div class="decor lamp"><i></i><b></b></div>
+    <div class="floor home-only"></div>
+    <div class="dancefloor club-only" id="dancefloor"></div>
+    <div class="rug home-only"></div>
+    <div class="decor lamp home-only"><i></i><b></b></div>
+    <div class="decor bar club-only"><i></i><b></b></div>
+    <div class="lasers club-only"><i></i><i></i><i></i><i></i></div>
     <div class="kari" id="kari"></div>
-    <div class="decks"><div class="leg l"></div><div class="leg r"></div><div class="top"></div>
+    <div class="decks"><div class="leg l"></div><div class="leg r"></div><div class="booth club-only"></div><div class="top"></div>
       <div class="tt l" id="ttL"></div><div class="tt r" id="ttR"></div></div>
     <div class="crowd" id="crowd"></div>
     <div class="bubble" id="bubble">Welcome to my living room!</div>
@@ -711,7 +768,7 @@ Respond with ONLY a JSON object, no other text:
 
 /* ---------------- audio ---------------- */
 const Music={
-  built:false,on:true,sfx:true,duckLevel:1,
+  built:false,on:true,sfx:true,duckLevel:1,style:document.documentElement.dataset.theme==='dark'?'house':'lofi',
   async start(){
     if(!window.Tone) return false;
     try{await Tone.start();}catch(e){return false;}
@@ -739,13 +796,20 @@ const Music={
     const hHP=new T.Filter(7500,'highpass').connect(this.musicBus);
     this.hat=new T.NoiseSynth({noise:{type:'white'},envelope:{attack:0.001,decay:0.04,sustain:0}}).connect(hHP); this.hat.volume.value=-27;
     const cf=new T.Filter(2600,'bandpass').connect(this.musicBus);
-    this.crackle=new T.Noise('brown').connect(cf); this.crackle.volume.value=-34; this.crackle.start();
+    this.crackle=new T.Noise('brown').connect(cf); this.crackle.volume.value=this.style==='house'?-70:-34; this.crackle.start();
+    // deep house kit
+    const stabF=new T.Filter({frequency:1500,type:'lowpass',Q:2}).connect(rev);
+    this.hStab=new T.PolySynth(T.Synth,{maxPolyphony:12,oscillator:{type:'sawtooth'},envelope:{attack:0.005,decay:0.18,sustain:0,release:0.15}}).connect(stabF); this.hStab.volume.value=-21;
+    this.hBass=new T.MonoSynth({oscillator:{type:'square'},filter:{Q:3,type:'lowpass'},envelope:{attack:0.005,decay:0.2,sustain:0.4,release:0.1},filterEnvelope:{attack:0.005,decay:0.15,sustain:0.2,baseFrequency:110,octaves:2.2}}).connect(this.musicBus); this.hBass.volume.value=-13;
+    const oF=new T.Filter(6500,'highpass').connect(this.musicBus);
+    this.ohat=new T.NoiseSynth({noise:{type:'white'},envelope:{attack:0.001,decay:0.14,sustain:0}}).connect(oF); this.ohat.volume.value=-25;
     const prog=[{c:['F3','A3','C4','E4','G4'],b:'F2'},{c:['E3','G3','B3','D4'],b:'E2'},{c:['D3','F3','A3','C4','E4'],b:'D2'},{c:['C3','E3','G3','B3','D4'],b:'C2'}];
     const mel=['C5','D5','E5','G5','A5','E5','G5','C6'];
-    T.Transport.bpm.value=82; T.Transport.swing=0.28; T.Transport.swingSubdivision='8n';
+    T.Transport.bpm.value=this.style==='house'?122:82; T.Transport.swing=this.style==='house'?0:0.28; T.Transport.swingSubdivision='8n';
     let step=0;
     this.loop=new T.Loop(time=>{
       const s=step%64,bar=Math.floor(s/16),pos=s%16,ch=prog[bar];
+      if(this.style==='house'){this.houseStep(time,bar,pos);step++;return;}
       if(pos===0||pos===10||(pos===7&&bar%2===1)) this.kick.triggerAttackRelease('C1','8n',time,0.9);
       if(pos===4||pos===12) this.snare.triggerAttackRelease('16n',time,0.8);
       if(pos%2===0) this.hat.triggerAttackRelease('32n',time,pos%4===0?0.7:0.35);
@@ -765,6 +829,21 @@ const Music={
     this.womp=new T.Synth({oscillator:{type:'triangle'},envelope:{attack:0.01,decay:0.3,sustain:0.4,release:0.3}}).connect(this.sfxBus); this.womp.volume.value=-10;
     this.whF=new T.Filter({frequency:400,type:'bandpass',Q:2}).connect(this.sfxBus);
     this.whoosh=new T.NoiseSynth({noise:{type:'pink'},envelope:{attack:0.25,decay:0.5,sustain:0}}).connect(this.whF); this.whoosh.volume.value=-14;
+  },
+  houseStep(time,bar,pos){
+    const P=[{c:['A3','C4','E4','G4','B4'],b:'A1',o:'A2'},{c:['D3','F3','A3','C4','E4'],b:'D2',o:'D3'},{c:['F3','A3','C4','E4','G4'],b:'F1',o:'F2'},{c:['E3','G3','B3','D4'],b:'E2',o:'E3'}][bar];
+    if(pos%4===0) this.kick.triggerAttackRelease('C1','8n',time,1);
+    if(pos===4||pos===12) this.snare.triggerAttackRelease('16n',time,0.9);
+    if(pos%2===1) this.hat.triggerAttackRelease('32n',time,0.35);
+    if(pos%4===2) this.ohat.triggerAttackRelease('16n',time,0.5);
+    if(pos===2||pos===6||pos===10||pos===14) this.hBass.triggerAttackRelease(P.b,'16n',time,0.9);
+    if(pos===15&&bar%2===1) this.hBass.triggerAttackRelease(P.o,'32n',time,0.7);
+    if(pos===3||pos===11||(pos===14&&bar%2===0)) this.hStab.triggerAttackRelease(P.c,'16n',time,0.45);
+  },
+  setStyle(st){
+    this.style=st; if(!this.built) return;
+    Tone.Transport.bpm.rampTo(st==='house'?122:82,0.4); Tone.Transport.swing=st==='house'?0:0.28;
+    this.crackle.volume.rampTo(st==='house'?-70:-34,0.5);
   },
   apply(){ if(this.built) this.musicBus.gain.rampTo(this.on?0.9*this.duckLevel:0,0.4); },
   duck(d){ this.duckLevel=d?0.25:1; this.apply(); },
@@ -970,18 +1049,18 @@ function iconSVG(rows,slash){
 }
 
 /* ---------------- room rendering ---------------- */
-let collection=[], canSave=true, shownCrowd=0;
+let collection=[], canSave=true, shownCrowd=0, THEME=document.documentElement.dataset.theme||'light';
 function renderCrowd(animateNew){
-  const n=CRITTERS.filter(k=>collection.length>=k.at).length;
+  const n=crowdList().filter(k=>collection.length>=k.at).length;
   const crowd=$('#crowd');
   if(!animateNew&&crowd.children.length===n) return;
   for(let i=crowd.children.length;i<n;i++){
-    const k=CRITTERS[i],s=SLOTS[i];
+    const k=crowdList()[i],s=SLOTS[i];
     const el=document.createElement('div');
     el.className='critter'+(s.back?' back':'')+(animateNew?' arrive':'');
     el.style.cssText=`--l:${s.l}%;--b:${s.b}%;--s:${s.s};--d:${(i*0.23)%1.4}s`;
-    el.innerHTML=critterSVG(k); el.dataset.name=k.name; crowd.appendChild(el);
-    if(animateNew&&i>=shownCrowd&&shownCrowd>0) toast(`${k.name} the ${k.type} joined the party!`);
+    el.innerHTML=THEME==='dark'?guestSVG(k):critterSVG(k); el.dataset.name=k.name; crowd.appendChild(el);
+    if(animateNew&&i>=shownCrowd&&shownCrowd>0) toast(`${k.name}${k.type?` the ${k.type}`:''} joined the party!`);
   }
   shownCrowd=n;
 }
@@ -1001,6 +1080,7 @@ function renderShelf(newOne){
 }
 function say(text){const b=$('#bubble');b.textContent=text;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}
 function react(kind,emotes,ms){
+  if(emotes&&THEME==='dark') emotes=emotes.map(e=>e==='🐄'?'🎧':e);
   const room=$('#room'),kari=$('#kari');
   [...$('#crowd').children].forEach((el,i)=>{
     el.classList.remove('clap','cheer','party','aww','arrive');
@@ -1158,7 +1238,7 @@ function bumpStreak(k){
 function updateStreakUI(){
   const st=streakNow();
   $('#streakChip').hidden=!st; $('#streakN').textContent=st;
-  $('#kari').innerHTML=kariSVG({gold:st>=3,crown:st>=7});
+  renderHost();
 }
 function dailyRecord(x){
   const d=G.daily; d.rounds.push(x);
@@ -1169,7 +1249,7 @@ function dailyRecord(x){
 function shareText(k){
   const h=daily.hist[k], st=streakNow();
   const url=(/^https?:$/.test(location.protocol)&&!IN_CLAUDE)?`\n${location.origin}${location.pathname}`:'';
-  return `Kari's Daily Spin #${dayNum(k)} 🐄\n${h.rounds.map(x=>TIER_EMOJI[x.tier]).join('')}\nKari's Hot 100: #${h.chart} (${h.score.toLocaleString()} pts)${st>1?`\n🔥 ${st}-day streak`:''}${url}`;
+  return `Spin Party Daily #${dayNum(k)} ${THEME==='dark'?'🎧':'🐄'}\n${h.rounds.map(x=>TIER_EMOJI[x.tier]).join('')}\nSpin Party Hot 100: #${h.chart} (${h.score.toLocaleString()} pts)${st>1?`\n🔥 ${st}-day streak`:''}${url}`;
 }
 async function shareResult(text){
   if(navigator.share){try{await navigator.share({text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
@@ -1180,7 +1260,7 @@ function showDailySummary(){
   stopPreview(); if(G) G.phase='over';
   const k=dayKey(), h=daily.hist[k]; if(!h||!h.done) return;
   const st=streakNow(), text=shareText(k);
-  $('#overSheet').innerHTML=`<h2>#${h.chart} on Kari's Hot 100</h2>
+  $('#overSheet').innerHTML=`<h2>#${h.chart} on the Spin Party Hot 100</h2>
     <p class="lead">Daily Spin #${dayNum(k)}: ${h.score.toLocaleString()} points${st>1?`, and a ${st}-day streak 🔥`:''}.</p>
     <div class="emrow" aria-hidden="true">${h.rounds.map(x=>TIER_EMOJI[x.tier]).join('')}</div>
     <div class="center"><button class="btn primary" id="shareBtn">Share result</button></div>
@@ -1193,6 +1273,139 @@ function showDailySummary(){
   $('#shareBtn').onclick=()=>shareResult(text);
   $('#practiceBtn').onclick=()=>{$('#overModal').hidden=true;G=null;renderPlayers();updateClock();idlePanel();setMode('vibe');$('#setupModal').hidden=false;};
   $('#closeOver').onclick=()=>{$('#overModal').hidden=true;G=null;renderPlayers();updateClock();idlePanel();};
+}
+
+/* ---------------- dark mode: the club, the DJ duo, lounge guests ---------------- */
+function shade(hex,f=.72){const n=parseInt(hex.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');}
+const GUESTS=[
+ {name:'Vivian',skin:'#f1c7a5',hair:'#2b1b17',style:'bob',fit:'dress',c:'#b3123b',lips:1,drink:1},
+ {name:'Marcus',skin:'#8d5a3b',hair:'#1a1a1a',style:'short',beard:1,fit:'suit',c:'#1f2a44',shirt:'#f4f1ea',tie:'#c9a227',bow:1,drink:1},
+ {name:'Celeste',skin:'#5c3a28',hair:'#1a1210',style:'afro',fit:'dress',c:'#0f7b5b',lips:1,drink:1},
+ {name:'Theo',skin:'#f3d2b4',hair:'#c98b3a',style:'slick',fit:'suit',c:'#3a3a3a',shirt:'#f4f1ea',tie:'#7a1f2b',glasses:1},
+ {name:'Ines',skin:'#d9a07a',hair:'#4a2b1a',style:'long',fit:'dress',c:'#5a2a82',lips:1,drink:1},
+ {name:'Rafael',skin:'#b07850',hair:'#2b2b2b',style:'short',fit:'suit',c:'#6b1f2b',shirt:'#141414',shades:1,drink:1},
+ {name:'June',skin:'#f6d5c0',hair:'#d9d4c7',style:'bun',fit:'dress',c:'#1e6f8c',lips:1},
+ {name:'Oscar',skin:'#6e4630',hair:'#9a9a9a',style:'bald',beard:1,fit:'suit',c:'#141414',shirt:'#f4f1ea',tie:'#141414',bow:1,drink:1}
+].map((g,i)=>({...g,at:CRITTERS[i].at}));
+const crowdList=()=>THEME==='dark'?GUESTS:CRITTERS;
+function guestSVG(g){
+  const E='#1b1418', G='#d9f3ff', head=px(), body=px(), al=px(), ar=px();
+  const legs=g.fit==='suit'?g.c:g.skin;
+  body.rect(7,21,8,22,legs); body.rect(11,21,12,22,legs); body.rect(6,23,8,23,E); body.rect(11,23,13,23,E);
+  body.rect(9,11,10,11,g.skin);
+  if(g.fit==='suit'){
+    body.rect(5,12,14,20,g.c); body.rect(9,12,10,14,g.shirt);
+    if(g.bow){body.rect(8,12,11,12,g.tie);body.rect(9,12,10,12,shade(g.tie));} else body.rect(9,13,10,17,g.tie||g.shirt);
+    body.set(8,13,shade(g.c)); body.set(11,13,shade(g.c));
+  } else {
+    body.rect(6,12,13,15,g.c); body.rect(5,16,14,19,g.c); body.rect(4,20,15,20,g.c);
+  }
+  const sleeve=g.fit==='suit'?g.c:g.skin;
+  al.rect(3,12,4,17,sleeve); al.rect(3,18,4,18,g.skin);
+  ar.rect(15,12,16,17,sleeve); ar.rect(15,18,16,18,g.skin);
+  if(g.drink){ar.rect(16,13,20,13,G);ar.rect(17,14,19,14,'#ff6f9c');ar.set(18,15,G);ar.set(18,16,G);ar.rect(17,17,19,17,G);}
+  // face, then hair on top
+  head.rect(6,3,13,10,g.skin); head.del(6,10); head.del(13,10);
+  if(g.style==='bald') head.rect(7,2,12,2,g.skin);
+  ({
+    short:()=>{head.rect(6,1,13,3,g.hair);head.set(6,4,g.hair);head.set(13,4,g.hair);},
+    slick:()=>{head.rect(6,2,13,3,g.hair);head.rect(11,1,13,1,g.hair);head.set(13,4,g.hair);},
+    bob:()=>{head.rect(5,1,14,4,g.hair);head.rect(5,5,5,10,g.hair);head.rect(14,5,14,10,g.hair);head.del(5,1);head.del(14,1);},
+    long:()=>{head.rect(5,1,14,4,g.hair);head.rect(5,5,5,13,g.hair);head.rect(14,5,14,13,g.hair);head.del(5,1);head.del(14,1);},
+    bun:()=>{head.rect(6,1,13,3,g.hair);head.rect(8,-1,11,0,g.hair);head.set(6,4,g.hair);head.set(13,4,g.hair);},
+    afro:()=>{head.rect(4,-1,15,4,g.hair);head.rect(4,5,5,8,g.hair);head.rect(14,5,15,8,g.hair);[[4,-1],[15,-1]].forEach(([x,y])=>head.del(x,y));},
+    bald:()=>{}
+  })[g.style]();
+  if(g.glasses) head.rect(7,6,12,6,'#c9a227');
+  if(g.shades){head.rect(7,6,9,6,E);head.rect(10,6,12,6,E);}
+  else{head.set(8,6,E);head.set(11,6,E);}
+  if(g.beard){head.rect(6,8,13,10,g.hair);head.del(6,10);head.del(13,10);head.rect(9,9,10,9,shade(g.skin,.55));}
+  else head.rect(9,8,10,8,g.lips?'#c2185b':shade(g.skin,.62));
+  return `<svg viewBox="-1 -2 23 27" aria-hidden="true"><rect x="3" y="24" width="12" height="1" fill="#000" opacity=".25"/>
+${sprite(body)}${sprite(al,'arm arm-l')}${sprite(ar,'arm arm-r')}${sprite(head,'head')}</svg>`;
+}
+function djSprite(ox,o,look,cls){
+  const E='#1b1418', head=px(), body=px(), al=px(), ar=px();
+  const S=(L,x,y,c)=>L.set(ox+x,y,c), R=(L,x0,y0,x1,y1,c)=>L.rect(ox+x0,y0,ox+x1,y1,c), D=(L,x,y)=>L.del(ox+x,y);
+  // jacket
+  R(body,5,18,22,30,o.jacket); D(body,5,30); D(body,22,30);
+  R(body,11,18,16,19,o.acc); R(body,13,20,14,30,shade(o.jacket,.8));
+  if(look.sequin) for(let y=20;y<=29;y+=2) for(let x=6+((y/2)%2);x<=21;x+=3) if(x<13||x>14) S(body,x,y,(x+y)%3?'#ffd76a':'#ffffff');
+  // arms reaching for the decks
+  R(al,2,20,4,25,o.jacket); R(al,2,26,4,26,o.skin);
+  R(ar,23,20,25,25,o.jacket); R(ar,23,26,25,26,o.skin);
+  // open-face retro helmet
+  R(head,6,1,21,17,o.helmet); [[6,1],[7,1],[6,2],[21,1],[20,1],[21,2],[6,17],[21,17]].forEach(([x,y])=>D(head,x,y));
+  R(head,9,7,18,16,o.skin); R(head,10,17,17,17,o.skin);
+  if(o.checker){for(let y=1;y<=6;y++)for(let x=13;x<=14;x++)S(head,x,y,(x+y)%2?o.stripe:'#ffffff');} else R(head,13,1,14,6,o.stripe);
+  R(head,6,5,21,5,'#3b2a20');
+  R(head,8,3,11,6,'#c9a227'); R(head,9,4,10,5,'#8fd3ff'); R(head,16,3,19,6,'#c9a227'); R(head,17,4,18,5,'#8fd3ff');
+  R(head,10,9,11,9,shade(o.skin,.5)); R(head,16,9,17,9,shade(o.skin,.5));
+  S(head,11,10,E); S(head,16,10,E);
+  if(o.curls){R(head,9,12,9,16,o.curls);R(head,18,12,18,16,o.curls);}
+  if(o.stache){R(head,11,13,16,13,o.stache);R(head,13,14,14,14,'#7a3b2e');}
+  if(o.lips) R(head,12,14,15,14,o.lips);
+  return `${sprite(body)}${sprite(al)}${sprite(ar)}${sprite(head,cls)}`;
+}
+function djSVG(look={}){
+  const gold='#ffc23d';
+  return `<svg viewBox="-1 -1 58 33" role="img" aria-label="DJ Rev and DJ Roxy in retro motorcycle helmets${look.sequin?' and sequin jackets':''}">
+${djSprite(0,{helmet:'#c8323c',stripe:look.gold?gold:'#f3ead8',skin:'#e0b08a',jacket:'#2a2f3a',acc:'#f3ead8',stache:'#3b2418'},look,'kh')}
+${djSprite(30,{helmet:'#6fcab0',stripe:look.gold?gold:'#1f2a44',checker:true,skin:'#9c6644',jacket:'#6a3d8f',acc:'#ffd5e5',lips:'#d6336c',curls:'#2b1b17'},look,'kh kh2')}</svg>`;
+}
+function renderHost(){
+  const st=streakNow();
+  $('#kari').innerHTML=THEME==='dark'?djSVG({gold:st>=3,sequin:st>=7}):kariSVG({gold:st>=3,crown:st>=7});
+}
+
+/* Text: everything is written in Kari's voice; in dark mode the DJs speak instead. */
+const DARK_TEXT=[
+ [/Welcome to my living room!/g,'Welcome to the club!'],
+ [/Kari got a cozy lamp!/g,'The bar is open!'],[/A new poster went up on the wall!/g,'A neon art piece lit up the wall!'],[/Kari hung up a neon sign!/g,'Lasers unlocked!'],
+ [/Kari's headphones turned gold!/g,"The DJs' helmets got gold racing stripes!"],[/Kari earned her crown!/g,'The DJs got sequin jackets!'],
+ [/Moo-nbelievable/g,'Unbelievable'],[/Moo-sic to my ears/g,'Music to our ears'],[/Moo\? /g,'Huh? '],
+ [/KARI'S PICK/g,"THE DJS' PICK"],[/You read my mind/g,'You read our minds'],[/That's my favourite/g,"That's our favourite"],
+ [/I'm shook/g,"we're shook"],[/spinning with me/g,'spinning with us'],[/my record player/g,'our decks'],[/my crates/g,'our crates'],
+ [/her friends cheer/g,'the crowd cheers'],[/her built-in crates/g,'their built-in crates'],
+ [/Kari knows/g,'the DJs know'],[/Kari picks/g,'the DJs pick'],[/Kari spins/g,'the DJs spin'],[/Kari is/g,'the DJs are'],[/Kari has/g,'the DJs have'],
+ [/Kari's/g,"the DJs'"],[/\bKari\b/g,'the DJs'],
+ [/^MOO$/g,'LATE'],[/^WAVE$/g,'NIGHT'],
+ [/(^|[.!?…]\s+|\n)the DJs/g,'$1The DJs'],[/(^|[.!?…]\s+)we're/g,"$1We're"]
+];
+const darkText=s=>DARK_TEXT.reduce((t,[re,to])=>t.replace(re,to),s);
+const ORIG=new WeakMap();
+function themeNode(n){
+  if(!ORIG.has(n)) ORIG.set(n,n.data);
+  const o=ORIG.get(n), v=THEME==='dark'?darkText(o):o;
+  if(n.data!==v) n.data=v;
+}
+function themeTree(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode&&n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n; while((n=w.nextNode())) themeNode(n);
+}
+new MutationObserver(muts=>{
+  for(const m of muts){
+    if(m.type==='characterData'){ if(!ORIG.has(m.target)) themeNode(m.target); continue; }
+    m.addedNodes.forEach(n=>{ if(n.nodeType===3) themeNode(n); else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)) themeTree(n); });
+  }
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+function buildDancefloor(){
+  const df=$('#dancefloor'); if(df.children.length) return;
+  const cols=['#ff4fa3','#4fd8ff','#ffd24a','#a66bff','#57f2a8'];
+  for(let i=0;i<36;i++){const t=document.createElement('i');t.style.cssText=`--tc:${cols[(i*7+Math.floor(i/12))%cols.length]};--td:${-(((i*37)%8)*0.123).toFixed(3)}s`;df.appendChild(t);}
+}
+function applyTheme(t,save){
+  THEME=t; document.documentElement.dataset.theme=t;
+  const b=$('#themeBtn'); b.setAttribute('aria-checked',t==='dark');
+  $('#shelf').setAttribute('aria-label',t==='dark'?"Open the DJs' record collection":"Open Kari's record collection");
+  themeTree(document.body);
+  $('#crowd').innerHTML=''; shownCrowd=0; renderCrowd(false); shownCrowd=$('#crowd').children.length;
+  renderHost(); renderDecor(false); Music.setStyle(t==='dark'?'house':'lofi');
+  if(save) Store.set('spin-theme',t).catch(()=>{});
+}
+async function loadTheme(){
+  try{const t=await Store.get('spin-theme'); if(t==='dark'||t==='light') applyTheme(t,false);}catch(e){}
 }
 
 /* ---------------- scoring + showdown ---------------- */
@@ -1319,16 +1532,21 @@ function renderAnswer(msg){
   $('#panel').innerHTML=`${G.turnSec?`<div class="tbar"><i id="tbarFill" style="width:${pct}%"></i></div>`:''}
     <div class="turnhead"><span class="who" style="--pc:${p.color}">${esc(p.name)}'s turn <span class="era">(${eraLabel(DECADE[G.artist])} artist)</span></span>${G.turnSec?`<span id="turnLeft">${Math.ceil(G.turnLeft/1000)}s</span>`:''}</div>
     <div class="prompt">Name a song by <span class="artist land">${esc(G.artist)}</span></div>
-    <div class="answer-row">
+ <form class="answer-row" id="answerForm" autocomplete="off">
       <input id="answerInput" placeholder="Type a song title" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Song title" value="${esc(G.input||'')}">
-      <button class="btn primary" id="submitBtn">Drop the needle</button>
-      <button class="btn ghost" id="skipBtn">Pass</button>
-    </div>
+      <button class="btn primary" id="submitBtn" type="submit">Drop the needle</button>
+      <button class="btn ghost" id="skipBtn" type="button">Pass</button>
+    </form>
     <p class="hint${msg||G.showdown?' warn':''}">${msg?esc(msg):G.showdown?'Showdown: everyone else, look away! Matching answers cancel out.':'Deeper cuts score more. Live versions and remixes count as the original.'}</p>`;
   const inp=$('#answerInput'); inp.focus({preventScroll:true});
   inp.addEventListener('input',()=>G.input=inp.value);
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim()) submit(inp.value.trim());});
-  $('#submitBtn').onclick=()=>{if(inp.value.trim()) submit(inp.value.trim()); else inp.focus();};
+  // Enter (or the iPhone "Go" key) submits the form, which is exactly the same as pressing Drop the needle.
+  $('#answerForm').onsubmit=e=>{
+    e.preventDefault();
+    const btn=$('#submitBtn'); btn.classList.add('pressed'); setTimeout(()=>btn.classList.remove('pressed'),150);
+    if(inp.value.trim()) submit(inp.value.trim());
+    else { inp.focus(); const h=$('#panel .hint'); if(h){h.className='hint warn';h.textContent='Type a song title first, or press Pass.';} }
+  };
   $('#skipBtn').onclick=()=>resolveMiss('skip');
 }
 async function submit(text,forced){
@@ -1435,7 +1653,7 @@ function showGameOver(){
 const crateRow=r=>`<li><span class="sleeve" style="--c:${tierColor(r.tier)}"></span><span><span class="t">${esc(r.t)}</span> <span class="a">by ${esc(r.a)}${r.p?`, found by ${esc(r.p)}`:''}</span></span><span class="pill" style="--c:${tierColor(r.tier)}">${esc(TIERS.find(x=>x.key===r.tier).name)}</span></li>`;
 function showCrates(){
   const counts=TIERS.map(t=>`<span class="pill" style="--c:${tierColor(t.key)};margin:0">${t.name} ${collection.filter(r=>r.tier===t.key).length}</span>`).join('');
-  const nextC=CRITTERS.find(k=>collection.length<k.at), nextD=DECOR.find(d=>collection.length<d.at);
+  const nextC=crowdList().find(k=>collection.length<k.at), nextD=DECOR.find(d=>collection.length<d.at);
   const nexts=[nextC&&`${nextC.name} joins at ${nextC.at} records`,nextD&&`next room upgrade at ${nextD.at}`].filter(Boolean).join(', ');
   $('#crateSheet').innerHTML=`<h2>Kari's crates</h2>
     <p class="lead">${collection.length} record${collection.length===1?'':'s'} saved across every party.${nexts?` Up next: ${esc(nexts)}.`:' The room is fully decked out!'}</p>
@@ -1469,7 +1687,7 @@ function refreshSetup(){
   $('#eraField').hidden=d; $('#lenField').hidden=setup.mode!=='timed'; $('#turnField').hidden=d; $('#playersField').hidden=d; $('#ruleField').hidden=d||!multi;
   $('#dailyInfo').hidden=!d;
   $('#dailyInfo').textContent=h&&h.done
-    ?`You've played today's Daily Spin (#${dayNum(k)}) and reached #${h.chart} on Kari's Hot 100. A new one arrives in ${untilMidnight()}.`
+    ?`You've played today's Daily Spin (#${dayNum(k)}) and reached #${h.chart} on the Spin Party Hot 100. A new one arrives in ${untilMidnight()}.`
     :`Daily Spin #${dayNum(k)}: seven artists, one from each decade, 25 seconds each, one try per day. Everyone gets the same artists, so you can compare scores.${h&&h.rounds.length?` You're ${h.rounds.length} of 7 in.`:''}${st?` Current streak: ${st} day${st>1?'s':''}.`:''}`;
   $('#startBtn').textContent=d?(h&&h.done?"See today's result":h&&h.rounds.length?"Resume today's spin":"Start today's spin"):'Start the party';
   $('#ruleHint').textContent=setup.rule==='showdown'?'Everyone answers the same artist in secret, then all answers are revealed. Matching answers cancel out!':'Each player gets their own artist.';
@@ -1507,10 +1725,19 @@ $('#endBtn').onclick=()=>{
   if(G&&G.phase!=='over') showGameOver(); else {refreshSetup();$('#setupModal').hidden=false;}
 };
 $('#shelf').onclick=showCrates;
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.repeat||e.isComposing) return;
+  const t=e.target; if(t&&/^(INPUT|BUTTON|TEXTAREA|SELECT|A)$/.test(t.tagName)) return;
+  if([...document.querySelectorAll('.modal')].some(m=>!m.hidden)) return;
+  const b=$('#panel #yesBtn')||$('#panel #readyBtn')||$('#panel #nextBtn');
+  if(b){e.preventDefault();b.click();}
+});
 
 /* ---------------- boot ---------------- */
-$('#kari').innerHTML=kariSVG();
-loadDaily();
+buildDancefloor();
+applyTheme(THEME,false);
+loadDaily(); loadTheme();
+$('#themeBtn').onclick=()=>{IOSAudio.unlock();applyTheme(THEME==='dark'?'light':'dark',true);};
 $('#ttL').innerHTML=vinylSVG(); $('#ttR').innerHTML=vinylSVG();
 $('#musicBtn').innerHTML=iconSVG(ICONS.note,true); $('#sfxBtn').innerHTML=iconSVG(ICONS.bell,true); $('#endBtn').innerHTML=iconSVG(ICONS.stop,false);
 renderPlist();
